@@ -1,0 +1,12 @@
+# Dependências e build
+node_modules/
+dist/
+
+# DADOS PRIVADOS — nunca versionar
+dados-privados/
+*.xlsx
+*.xlsm
+*.xls
+Backup APP OBRA*.json
+.env
+.env.*
