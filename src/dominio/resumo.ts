@@ -63,9 +63,8 @@ export interface Resumo {
   percentualPagoDoOrcamento: number;
   percentualComprometidoDoOrcamento: number;
   /**
-   * Gastos de etapas fora do orçamento da obra atual (ex.: adiantamento da etapa 2 do projeto).
-   * Entram no caixa (o dinheiro sai da conta), mas não no orçamento, no recurso próprio do contrato,
-   * na comparação com a PLS nem na Saúde da obra.
+   * "Gaveta" da etapa futura (ex.: fundação da etapa 2 do projeto, paga com recurso próprio por fora).
+   * Fica fora de TODOS os valores da obra atual: saldo, totais, orçamento, recurso próprio, PLS e Saúde.
    */
   foraDaObra: { pago: Centavos; aPagar: Centavos; etapas: string[] };
   saldoAtual: Centavos;
@@ -124,8 +123,19 @@ export function foraDoOrcamento(p: Projeto, t: Titulo): boolean {
   return !!p.etapasForaDoOrcamento?.includes(t.etapa);
 }
 
-export function calcularResumo(p: Projeto, hoje: DataISO): Resumo {
-  const titulos = titulosDoProjeto(p, hoje);
+export interface OpcoesResumo {
+  /**
+   * Conta também os gastos da "gaveta" (etapas fora da obra atual), como a planilha 2.12 fazia.
+   * Usado só para conferir a importação; o app mostra sempre a obra sem a gaveta.
+   */
+  incluirForaDaObra?: boolean;
+}
+
+export function calcularResumo(p: Projeto, hoje: DataISO, opcoes: OpcoesResumo = {}): Resumo {
+  const todos = titulosDoProjeto(p, hoje);
+  // Gaveta da etapa futura: fica fora de todos os valores da obra atual (saldo, totais, orçamento, PLS…)
+  const naGaveta = todos.filter((t) => foraDoOrcamento(p, t));
+  const titulos = opcoes.incluirForaDaObra ? todos : todos.filter((t) => !foraDoOrcamento(p, t));
   const c = p.caixa;
   const status = (t: Titulo) => statusDo(t, hoje);
   const soma = (f: (t: Titulo) => boolean) => somar(titulos.filter(f).map((t) => t.valor));
@@ -192,8 +202,11 @@ export function calcularResumo(p: Projeto, hoje: DataISO): Resumo {
 
   const daOrigem = (o: string, pagoOuNao: boolean) =>
     soma((t) => !foraDoOrcamento(p, t) && origemEfetiva(t) === o && (status(t) === 'Pago') === pagoOuNao);
-  const foraPago = soma((t) => foraDoOrcamento(p, t) && status(t) === 'Pago');
-  const foraAPagar = soma((t) => foraDoOrcamento(p, t) && status(t) !== 'Pago');
+  const somaGaveta = (pagos: boolean) => somar(naGaveta.filter((t) => (status(t) === 'Pago') === pagos).map((t) => t.valor));
+  const foraPago = somaGaveta(true);
+  const foraAPagar = somaGaveta(false);
+  // no modo "como a planilha" os gastos da gaveta estão nos totais e saem só do % do orçamento
+  const foraNosTotais = opcoes.incluirForaDaObra ? { pago: foraPago, aPagar: foraAPagar } : { pago: 0, aPagar: 0 };
 
   // Linha do tempo (meses)
   const mesesComDados = [
@@ -253,8 +266,8 @@ export function calcularResumo(p: Projeto, hoje: DataISO): Resumo {
     atrasado,
     comprometido,
     orcamentoTotal,
-    percentualPagoDoOrcamento: orcamentoTotal ? (pago - foraPago) / orcamentoTotal : 0,
-    percentualComprometidoDoOrcamento: orcamentoTotal ? (comprometido - foraPago - foraAPagar) / orcamentoTotal : 0,
+    percentualPagoDoOrcamento: orcamentoTotal ? (pago - foraNosTotais.pago) / orcamentoTotal : 0,
+    percentualComprometidoDoOrcamento: orcamentoTotal ? (comprometido - foraNosTotais.pago - foraNosTotais.aPagar) / orcamentoTotal : 0,
     foraDaObra: { pago: foraPago, aPagar: foraAPagar, etapas: p.etapasForaDoOrcamento ?? [] },
     saldoAtual,
     saldoProjetado,

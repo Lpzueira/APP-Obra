@@ -3,6 +3,7 @@
  */
 import {
   calcularResumo,
+  foraDoOrcamento,
   diferencaEmDias,
   formatarReais as reais,
   liberacoes,
@@ -59,6 +60,7 @@ export function montarPainel(p: Projeto, hoje: DataISO): Painel {
 
   const limite = somarDias(hoje, 7);
   const proximas: ContaProxima[] = titulosDoProjeto(p, hoje)
+    .filter((t) => !foraDoOrcamento(p, t)) // a gaveta da etapa futura tem tela própria
     .filter((t) => statusDo(t, hoje) !== 'Pago' && !!t.vencimento && t.vencimento <= limite)
     .sort((a, b) => (a.vencimento! < b.vencimento! ? -1 : a.vencimento! > b.vencimento! ? 1 : 0))
     .map((t) => ({

@@ -1,6 +1,6 @@
 /** Etapa 8: Saúde da obra, entradas de dinheiro (e acerto de saldo) e editar gasto. */
 import {
-  ORIGENS, calcularResumo, centavosParaReais, entradasOrdenadas, formatarReais as reais,
+  ORIGENS, calcularResumo, centavosParaReais, entradasOrdenadas, formatarReais as reais, statusDo, titulosDoProjeto,
   type DataISO, type Entrada, type Lancamento, type Projeto, type SaudeObra, type TomSaude,
 } from '../dominio';
 import { bruto, h, type Bruto } from './html';
@@ -173,4 +173,50 @@ export function telaEditarGasto(p: Projeto, l: Lancamento, numeroParcela: number
   </form>
   ${varias ? h`<p class="note centro">Para mudar o número de parcelas, exclua e lance de novo.</p>` : ''}
   <button class="btn sec espaco" data-acao="contas">Cancelar</button>`;
+}
+
+// ---------------------------------------------------------------- gaveta da etapa futura
+
+/** Etapa 2 (adiantado): gastos pagos por fora, fora de todos os valores da obra atual. */
+export function telaGaveta(p: Projeto, hoje: DataISO, erro?: string): Bruto {
+  const gavetas = p.etapasForaDoOrcamento ?? [];
+  const titulos = titulosDoProjeto(p, hoje).filter((t) => gavetas.includes(t.etapa));
+  const pago = titulos.filter((t) => statusDo(t, hoje) === 'Pago').reduce((s, t) => s + t.valor, 0);
+  const aPagar = titulos.filter((t) => statusDo(t, hoje) !== 'Pago').reduce((s, t) => s + t.valor, 0);
+  const destinos = p.etapasGasto.filter((e) => !gavetas.includes(e));
+  return h`<header class="title"><h1>Etapa 2 (adiantado)</h1></header>
+  <section class="card">
+    ${erroHtml(erro)}
+    <p class="texto">Gastos da próxima etapa, pagos com recurso próprio por fora. <b>Não entram</b> no saldo, nos totais, no orçamento, no recurso próprio do contrato, na PLS nem na Saúde da obra.</p>
+    <div class="two">
+      <div class="mini"><span>Já pago</span><b>${reais(pago)}</b></div>
+      <div class="mini"><span>A pagar</span><b>${reais(aPagar)}</b></div>
+    </div>
+    <p class="note">Para guardar um gasto novo aqui, lance pelo + e escolha a etapa "${gavetas.join('" ou "')}".</p>
+  </section>
+
+  <h2 class="day">Gastos guardados</h2>
+  ${
+    titulos.length
+      ? h`<ul class="card lista">${titulos.map(
+          (t) => h`<li><button class="item item-b" data-acao="abrir" data-chave="${t.chave}">
+            <div class="t"><b>${t.fornecedor || t.descricao}</b><span>${t.descricao} · ${statusDo(t, hoje) === 'Pago' ? `pago em ${dataLonga(t.pagamento!.data)}` : `vence ${t.vencimento ? dataLonga(t.vencimento) : 'sem data'}`}</span></div>
+            <div class="v">${reais(t.valor)}</div></button></li>`,
+        )}</ul>`
+      : h`<p class="note centro">Nenhum gasto guardado.</p>`
+  }
+
+  ${
+    titulos.length && destinos.length
+      ? h`<section class="card">
+    <h2>Incorporar à obra</h2>
+    <p class="texto">Use quando a Etapa 2 começar. Os gastos passam a contar na obra, na etapa escolhida. O que já foi pago entra junto como aporte de recurso próprio, então <b>o saldo da obra não muda</b>.</p>
+    <form id="form-incorporar" data-gaveta="${gavetas[0]!}">
+      <label class="field"><span>Levar para a etapa</span><select name="destino">${destinos.map((e) => h`<option>${e}</option>`)}</select></label>
+      <button class="btn" type="submit">Incorporar à obra</button>
+    </form>
+  </section>`
+      : ''
+  }
+  <button class="btn sec espaco" data-acao="mais">Voltar</button>`;
 }

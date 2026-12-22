@@ -144,7 +144,14 @@ A importação reconhece o formato 2.12, além do 2.11:
 - **TAO só sobre a parte do financiamento** (sem o FGTS): `taoSobreFinanciamento`, detectado pela fórmula do Cronograma (coluna M) ou pelo título da coluna.
 - **TAO digitada do extrato** em Contas a Pagar (valor fixo em vez da fórmula): continua sendo a TAO automática da etapa, com o valor real; não vira gasto em dobro.
 - **Juros de Obra 2 estimado** numa linha própria da aba Juros (antes da linha 10): entra como conta normal com o valor da planilha; o app avisa para editar quando o boleto chegar.
-- **Etapa futura (fora da Caixa)**: `etapasForaDoOrcamento`. É adiantamento da etapa 2 do projeto, pago com recurso próprio. Conta no saldo da conta (o dinheiro sai), mas não no orçado das categorias, no "% do orçamento" da tela inicial, no recurso próprio do contrato, na comparação com a PLS nem na Saúde da obra. Aparece num cartão próprio ("Adiantado para depois") na tela inicial.
+- **Etapa futura (fora da Caixa)** → **gaveta da Etapa 2** (`etapasForaDoOrcamento`, decisão do dono em 2026-12-22, opção A).
+  Adiantamento da próxima etapa pago com recurso próprio por fora. Fica fora de TODOS os valores da obra atual
+  (saldo, totais, a pagar, orçamento, recurso próprio do contrato, PLS, Saúde, lista de contas, tela inicial).
+  Aparece em Mais → "Etapa 2 (adiantado)". O botão "Incorporar à obra" leva os gastos para uma etapa da obra e
+  lança o que já foi pago como aporte de recurso próprio, para o saldo não mudar.
+  Importação: a planilha 2.12 soma essa etapa no caixa; a conferência usa a regra da planilha
+  (`calcularResumo(..., { incluirForaDaObra: true })`) e o relatório explica a diferença de saldo.
+  Exportação: a gaveta sai na aba própria "Etapa 2 (adiantado)", fora de todas as fórmulas; ao importar, ela volta para a gaveta.
 
 Prova real (privada): Resumo (categorias, etapas, origem, meses, alertas), Orçamento, TAO do Cronograma e juros batem centavo por centavo; ida e volta app → Excel → app igual; 540 fórmulas recalculadas no LibreOffice sem diferença.
 

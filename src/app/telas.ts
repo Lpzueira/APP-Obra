@@ -1,5 +1,5 @@
 /** Telas em HTML (só montagem visual; os números vêm de painel.ts e da importação). */
-import { formatarPercentual, formatarReais as reais, type DataISO } from '../dominio';
+import { formatarPercentual, formatarReais as reais, type Centavos, type DataISO } from '../dominio';
 import type { RelatorioImportacao } from '../importacao/planilha211';
 import { bruto, h, type Bruto } from './html';
 import { dataCurta, type Painel, type Tom } from './painel';
@@ -51,7 +51,6 @@ export function telaInicio(p: Painel, lembrete?: string, alertaSenha?: string): 
         ? 'A obra andou mais do que você pagou até agora.'
         : 'O que você pagou acompanha o andamento da obra.';
 
-  const fora = r.foraDaObra;
   return h`<header class="title"><h1>Minha obra</h1><small>${dataTitulo(p.hoje)}</small></header>
   ${
     alertaSenha
@@ -83,19 +82,6 @@ export function telaInicio(p: Painel, lembrete?: string, alertaSenha?: string): 
         : h`Depois de pagar tudo e receber as liberações previstas, <b>faltam ${reais(-r.saldoProjetado)}</b>.`
     }</span></div>
   </section>
-  ${
-    fora.pago + fora.aPagar > 0
-      ? h`<section class="card" aria-labelledby="t-fora">
-    <h2 id="t-fora">🧱 Adiantado para depois</h2>
-    <span class="sub">${fora.etapas.join(', ')}</span>
-    <div class="two">
-      <div class="mini"><span>Já pago</span><b>${reais(fora.pago)}</b></div>
-      <div class="mini"><span>A pagar</span><b>${reais(fora.aPagar)}</b></div>
-    </div>
-    <p class="note">Sai do seu dinheiro e por isso entra no saldo da conta. Não conta no orçamento da obra atual, no recurso próprio do contrato nem na Saúde da obra.</p>
-  </section>`
-      : ''
-  }
 
   <section class="card" aria-labelledby="t-prox">
     <div class="row"><h2 id="t-prox">Próximos 7 dias</h2>${
@@ -196,12 +182,13 @@ export function telaRelatorio(rel: RelatorioImportacao, desmarcados: ReadonlySet
   <button class="btn sec" data-acao="inicio">Cancelar</button>`;
 }
 
-export function telaMais(seg: InfoSeguranca): Bruto {
+export function telaMais(seg: InfoSeguranca, gaveta?: { total: Centavos }): Bruto {
   return h`<header class="title"><h1>Mais</h1></header>
   <section class="card">
     <h2>Acompanhar</h2>
     <button class="btn" data-acao="saude">Saúde da obra</button>
     <button class="btn sec" data-acao="entradas">Dinheiro que entrou / acertar saldo</button>
+    ${gaveta ? h`<button class="btn sec" data-acao="gaveta">🧱 Etapa 2 (adiantado) · ${reais(gaveta.total)}</button>` : ''}
   </section>
   ${cartaoSeguranca(seg)}
   <section class="card">

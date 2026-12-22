@@ -3,6 +3,7 @@ import {
   ORIGENS,
   statusDo,
   titulosDoProjeto,
+  foraDoOrcamento,
   formatarReais as reais,
   centavosParaReais,
   type DataISO,
@@ -36,6 +37,7 @@ export function listarContas(p: Projeto, hoje: DataISO, filtro: FiltroContas, bu
   const termo = normalizar(busca.trim());
   const dataDe = (t: Titulo) => (statusDo(t, hoje) === 'Pago' ? t.pagamento!.data : t.vencimento) ?? '9999';
   return titulosDoProjeto(p, hoje)
+    .filter((t) => !foraDoOrcamento(p, t)) // a gaveta da etapa futura fica em Mais → Etapa 2 (adiantado)
     .filter((t) => {
       const pago = statusDo(t, hoje) === 'Pago';
       if (filtro === 'apagar' && pago) return false;

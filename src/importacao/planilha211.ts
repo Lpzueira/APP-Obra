@@ -20,6 +20,10 @@ import { calcularResumo } from '../dominio/resumo';
 import { agruparParcelas, type GrupoParcelas, type LinhaConta } from './agrupar';
 import { ErroPlanilha, serialParaData, type PlanilhaLida, type ValorCelula } from './xlsx';
 
+/** Aba separada com a gaveta da etapa futura (escrita pelo app ao exportar). */
+export const ABA_GAVETA = 'Etapa 2 (adiantado)';
+const DESLOCAMENTO_GAVETA = 100_000;
+
 const ABAS = {
   resumo: 'Resumo',
   contas: 'Contas a Pagar',
@@ -197,16 +201,22 @@ export function importarPlanilha211(p: PlanilhaLida, opcoes: OpcoesImportacao = 
   let linhasAutomaticas = 0;
   const colunaBanco = /banco/i.test(texto(v(cp, 'P7')));
   let somaLinhas = 0;
+  // A gaveta da etapa futura pode vir na própria aba de contas (planilha 2.12) ou numa aba só dela
+  // (planilha exportada pelo app). As duas são lidas do mesmo jeito.
+  const etapasDaGaveta = new Set<string>();
+  let foraNaAbaContas = false;
+  const lerAbaDeContas = (cp: string, gaveta: boolean) => {
   let vazias = 0;
   for (let i = LINHAS_CONTAS.de; i <= LINHAS_CONTAS.ate && vazias < 50; i++) {
     const fornecedor = texto(v(cp, `A${i}`));
     const valorCel = c(cp, `E${i}`);
+    if (!fornecedor && /^total$/i.test(texto(v(cp, `D${i}`)))) continue; // linha de total da aba da gaveta
     if (!fornecedor && texto(valorCel.valor) === '') {
       vazias++;
       continue;
     }
     vazias = 0;
-    const onde = `Contas a Pagar, linha ${i}`;
+    const onde = `${cp}, linha ${i}`;
     const pagoEm = data(v(cp, `H${i}`), d1904, onde);
     const f = valorCel.formula ?? '';
     let refJuros = /Juros de Obra'?!\$?E\$?(\d+)/i.exec(f);
@@ -254,7 +264,7 @@ export function importarPlanilha211(p: PlanilhaLida, opcoes: OpcoesImportacao = 
     const valor = dinheiro(valorCel.valor, onde);
     somaLinhas += valor;
     const linha: LinhaConta = {
-      linha: i,
+      linha: gaveta ? DESLOCAMENTO_GAVETA + i : i, // número único: as duas abas começam na linha 8
       fornecedor,
       descricao: texto(v(cp, `B${i}`)),
       categoria: texto(v(cp, `C${i}`)),
@@ -278,13 +288,18 @@ export function importarPlanilha211(p: PlanilhaLida, opcoes: OpcoesImportacao = 
       avisos.push(`A descrição da ${onde} parece citar o valor do lote. Revise esse lançamento no app.`);
     }
     linhas.push(linha);
+    if (gaveta) etapasDaGaveta.add(linha.etapa);
+    else if (/fora da (caixa|obra)/i.test(linha.etapa)) foraNaAbaContas = true;
   }
+  };
+  lerAbaDeContas(ABAS.contas, false);
+  if (p.abas.includes(ABA_GAVETA)) lerAbaDeContas(ABA_GAVETA, true);
   const { lancamentos, grupos } = agruparParcelas(linhas, opcoes.naoAgrupar);
 
   // --- Entradas (as liberações da CAIXA vêm do cronograma e são ignoradas aqui)
   const cx = ABAS.caixa;
   const entradas: Entrada[] = [];
-  vazias = 0;
+  let vazias = 0;
   for (let i = LINHAS_ENTRADAS.de; i <= LINHAS_ENTRADAS.ate && vazias < 30; i++) {
     const a = c(cx, `A${i}`);
     if (texto(a.valor) === '' && texto(v(cx, `D${i}`)) === '') {
@@ -361,7 +376,8 @@ export function importarPlanilha211(p: PlanilhaLida, opcoes: OpcoesImportacao = 
     caixa,
   };
   // Etapas pagas por fora da obra financiada (planilha 2.12: "Etapa futura (fora da Caixa)")
-  const fora = etapasGasto.filter((e) => /fora da (caixa|obra)/i.test(e));
+  const fora = [...new Set([...etapasGasto.filter((e) => /fora da (caixa|obra)/i.test(e)), ...etapasDaGaveta])];
+  for (const e of fora) if (!etapasGasto.includes(e)) etapasGasto.push(e);
   if (fora.length) projeto.etapasForaDoOrcamento = fora;
 
   // --- Relatório "entrou tudo?"
@@ -373,9 +389,17 @@ export function importarPlanilha211(p: PlanilhaLida, opcoes: OpcoesImportacao = 
   if (hojeDaPlanilha) {
     // A planilha 2.11 cobra a TAO no dia 10 do mês seguinte; o app desconta no dia da liberação.
     // Para conferir se ENTROU TUDO, os totais são comparados usando a regra da planilha.
+    // A planilha 2.12 soma a etapa futura no caixa; o app a guarda na gaveta. A conferência usa a regra da planilha.
     const comoNaPlanilha: Projeto = { ...projeto, caixa: { ...projeto.caixa, taoNoDiaDaLiberacao: false } };
-    const r = calcularResumo(comoNaPlanilha, hojeDaPlanilha);
-    const diferencaTao = r.saldoAtual - calcularResumo(projeto, hojeDaPlanilha).saldoAtual;
+    const r = calcularResumo(comoNaPlanilha, hojeDaPlanilha, { incluirForaDaObra: foraNaAbaContas });
+    const noApp = calcularResumo(projeto, hojeDaPlanilha);
+    const diferencaTao = calcularResumo(comoNaPlanilha, hojeDaPlanilha).saldoAtual - noApp.saldoAtual;
+    if (foraNaAbaContas && noApp.foraDaObra.pago + noApp.foraDaObra.aPagar > 0) {
+      const g = noApp.foraDaObra;
+      avisos.push(
+        `Os gastos de "${g.etapas.join('", "')}" (${formatarReais(g.pago + g.aPagar)}) foram para a gaveta da Etapa 2: ficam fora do saldo e de todos os valores da obra atual. Por isso o saldo de hoje no app fica ${formatarReais(g.pago)} maior que o da planilha.`,
+      );
+    }
     if (diferencaTao > 0)
       avisos.push(
         `A planilha ainda mostra ${formatarReais(diferencaTao)} de TAO de etapa já liberada como "a pagar". No app, a TAO é descontada no dia da liberação, então o saldo de hoje fica ${formatarReais(diferencaTao)} menor que o da planilha.`,

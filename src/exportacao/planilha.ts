@@ -22,6 +22,7 @@ import {
   type Titulo,
 } from '../dominio';
 import { escrever as w, gerarXlsx, novaAba, type AbaEscrita } from './xlsx-escrita';
+import { ABA_GAVETA } from '../importacao/planilha211';
 
 const A = {
   contas: 'Contas a Pagar',
@@ -165,16 +166,23 @@ export function montarAbas(p: Projeto, hoje: DataISO): AbaEscrita[] {
   const linJuros = new Map(juros.map((x, i) => [`juros:${x.mesReferencia}`, 10 + i]));
 
   // ---------------- Contas a Pagar
-  const cp = novaAba(A.contas, { A: 28, B: 36, C: 20, D: 18, E: 13, F: 12, G: 12, H: 12, I: 10, J: 14, K: 20, L: 9, M: 36, P: 18 });
-  cp.congelarAte = 7;
-  w(cp, 'A1', 'CONTAS A PAGAR — TODOS OS GASTOS DA OBRA', 'titulo');
-  w(cp, 'A2', 'Exportado do APP OBRA. Compras parceladas aparecem uma linha por parcela ("– parc. X/N"). Linhas de TAO e juros vêm das abas Cronograma e Juros.', 'nota');
-  ['Fornecedor / Prestador', 'Descrição', 'Categoria', 'Etapa da Obra', 'Valor (R$)', 'Data Emissão', 'Data Vencimento',
-    'Data do Pagamento', 'Status (auto)', 'Forma de Pagamento', 'Origem do Recurso', 'Mês (auto)', 'Observações']
-    .forEach((t, i) => w(cp, `${String.fromCharCode(65 + i)}7`, t, 'cabecalho'));
-  w(cp, 'P7', 'Banco do pagamento', 'cabecalho');
+  const abaDeContas = (nome: string, titulo: string, nota: string) => {
+    const a = novaAba(nome, { A: 28, B: 36, C: 20, D: 18, E: 13, F: 12, G: 12, H: 12, I: 10, J: 14, K: 20, L: 9, M: 36, P: 18 });
+    a.congelarAte = 7;
+    w(a, 'A1', titulo, 'titulo');
+    w(a, 'A2', nota, 'nota');
+    ['Fornecedor / Prestador', 'Descrição', 'Categoria', 'Etapa da Obra', 'Valor (R$)', 'Data Emissão', 'Data Vencimento',
+      'Data do Pagamento', 'Status (auto)', 'Forma de Pagamento', 'Origem do Recurso', 'Mês (auto)', 'Observações']
+      .forEach((t, i) => w(a, `${String.fromCharCode(65 + i)}7`, t, 'cabecalho'));
+    w(a, 'P7', 'Banco do pagamento', 'cabecalho');
+    return a;
+  };
+  const cp = abaDeContas(A.contas, 'CONTAS A PAGAR — TODOS OS GASTOS DA OBRA',
+    'Exportado do APP OBRA. Compras parceladas aparecem uma linha por parcela ("– parc. X/N"). Linhas de TAO e juros vêm das abas Cronograma e Juros.');
+  const naGaveta = (t: Titulo) => !!p.etapasForaDoOrcamento?.includes(t.etapa);
   let L = 8;
-  const linhaConta = (t: Titulo, valor: { v: number; f?: string }, descricao: string, obs?: string) => {
+  const linhaConta = (t: Titulo, valor: { v: number; f?: string }, descricao: string, obs?: string, aba = cp) => {
+    const cp = aba;
     w(cp, `A${L}`, t.fornecedor);
     w(cp, `B${L}`, descricao);
     w(cp, `C${L}`, t.categoria);
@@ -196,10 +204,8 @@ export function montarAbas(p: Projeto, hoje: DataISO): AbaEscrita[] {
     L++;
   };
   const obsDe = new Map(p.lancamentos.map((l) => [l.id, l.observacoes]));
-  for (const t of manuais) {
-    const desc = t.totalParcelas > 1 ? `${t.descricao} – parc. ${t.numero}/${t.totalParcelas}` : t.descricao;
-    linhaConta(t, { v: R(t.valor) }, desc, obsDe.get(t.lancamentoId!));
-  }
+  const descricaoDe = (t: Titulo) => (t.totalParcelas > 1 ? `${t.descricao} – parc. ${t.numero}/${t.totalParcelas}` : t.descricao);
+  for (const t of manuais.filter((x) => !naGaveta(x))) linhaConta(t, { v: R(t.valor) }, descricaoDe(t), obsDe.get(t.lancamentoId!));
   for (const t of titulos.filter((x) => x.automatico === 'tao')) {
     const n = Number(t.chave.slice(4));
     const linha = libs.findIndex((l) => l.etapa.numero === n) + 6;
@@ -209,6 +215,19 @@ export function montarAbas(p: Projeto, hoje: DataISO): AbaEscrita[] {
     linhaConta(t, { v: R(t.valor), f: `${q(A.juros)}!$E$${linJuros.get(t.chave)}` }, t.descricao);
   }
   const fimCp = Math.max(8, L - 1);
+
+  // ---------------- Gaveta da etapa futura: aba própria, fora de todas as fórmulas da obra
+  const gaveta = manuais.filter(naGaveta);
+  let abaGaveta: AbaEscrita | undefined;
+  if (gaveta.length) {
+    abaGaveta = abaDeContas(ABA_GAVETA, 'ETAPA 2 (ADIANTADO) — FORA DOS VALORES DA OBRA ATUAL',
+      'Pago com recurso próprio para adiantar a próxima etapa. Não entra no caixa, nos totais nem no orçamento das outras abas.');
+    L = 8;
+    for (const t of gaveta) linhaConta(t, { v: R(t.valor) }, descricaoDe(t), obsDe.get(t.lancamentoId!), abaGaveta);
+    const fim = L - 1;
+    w(abaGaveta, `D${L + 1}`, 'TOTAL', 'cabecalho');
+    w(abaGaveta, `E${L + 1}`, { f: `SUM(E8:E${fim})`, v: R(gaveta.reduce((s2, t) => s2 + t.valor, 0)), e: 'total' });
+  }
   const rc = (col: string) => `${q(A.contas)}!$${col}$8:$${col}$${fimCp}`;
 
   // ---------------- Controle de Caixa
@@ -253,8 +272,7 @@ export function montarAbas(p: Projeto, hoje: DataISO): AbaEscrita[] {
     w(oc, `B${l}`, { v: R(orcado), e: 'dinheiro' });
     // etapas fora do orçamento (ex.: etapa futura) não consomem o orçado
     const noOrcado = g?.saldoDoOrcado !== undefined ? orcado - g.saldoDoOrcado : (g?.total ?? 0);
-    const menosFora = (p.etapasForaDoOrcamento ?? []).map((e) => `-SUMIFS(${rc('E')},${rc('C')},A${l},${rc('D')},"${e.replace(/"/g, '""')}")`).join('');
-    w(oc, `C${l}`, { f: `SUMIFS(${rc('E')},${rc('C')},A${l})${menosFora}`, v: R(noOrcado), e: 'dinheiro' });
+    w(oc, `C${l}`, { f: `SUMIFS(${rc('E')},${rc('C')},A${l})`, v: R(noOrcado), e: 'dinheiro' });
     w(oc, `D${l}`, { f: `B${l}-C${l}`, v: R(orcado - noOrcado), e: 'dinheiro' });
     w(oc, `E${l}`, { f: `IFERROR(C${l}/B${l},0)`, v: orcado ? noOrcado / orcado : 0, e: 'percentual' });
   });
@@ -349,7 +367,7 @@ export function montarAbas(p: Projeto, hoje: DataISO): AbaEscrita[] {
     ['Não exportados: o checklist da vistoria.'],
   ].forEach(([t, e], i) => w(ins, `A${1 + i * 2}`, t, (e as 'titulo') ?? 'normal'));
 
-  return [ins, rs, cp, cx, cron, jo, oc, listas];
+  return [ins, rs, cp, ...(abaGaveta ? [abaGaveta] : []), cx, cron, jo, oc, listas];
 }
 
 export function exportarPlanilha(p: Projeto, hoje: DataISO): Uint8Array<ArrayBuffer> {

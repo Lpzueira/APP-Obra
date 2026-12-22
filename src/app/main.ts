@@ -4,6 +4,8 @@ import {
   ErroOperacao,
   ORIGENS,
   acertarSaldo,
+  incorporarGaveta,
+  calcularResumo,
   adicionarEntrada,
   calcularSaude,
   diferencaDeSaldo,
@@ -57,7 +59,7 @@ import { aplicarLarguras, h, type Bruto } from './html';
 import { montarPainel } from './painel';
 import { barraDeAbas, telaBoasVindas, telaCarregando, telaInicio, telaMais, telaRelatorio, type Aba } from './telas';
 import { blocoContas, painelConta, telaContas, type FiltroContas } from './telas-contas';
-import { telaEditarEntrada, telaEditarGasto, telaEntradas, telaSaude } from './telas-etapa8';
+import { telaEditarEntrada, telaEditarGasto, telaEntradas, telaGaveta, telaSaude } from './telas-etapa8';
 import { rascunhoInicial, telaNovo, textoParcelas, type RascunhoGasto } from './telas-novo';
 
 const raiz = document.getElementById('app')!;
@@ -349,9 +351,35 @@ function mostrarMais(): void {
       faceIdLigado: sessao.temFaceId(),
       faceIdPossivel,
       ...(sessao.ultimoBackupEm() ? { ultimoBackupEm: sessao.ultimoBackupEm()! } : {}),
-    }),
+    }, totalDaGaveta()),
     'mais',
   );
+}
+
+/** Total da gaveta da etapa futura (ou nada, se não há gaveta com gastos). */
+function totalDaGaveta(): { total: number } | undefined {
+  if (!projeto?.etapasForaDoOrcamento?.length) return undefined;
+  const g = calcularResumo(projeto, hoje()).foraDaObra;
+  return g.pago + g.aPagar > 0 ? { total: g.pago + g.aPagar } : undefined;
+}
+
+async function incorporar(form: HTMLFormElement): Promise<void> {
+  const gaveta = form.dataset.gaveta!;
+  const destino = String(new FormData(form).get('destino') ?? '');
+  let r: ReturnType<typeof incorporarGaveta>;
+  try {
+    r = incorporarGaveta(projeto!, gaveta, destino, hoje());
+  } catch (e) {
+    if (e instanceof ErroOperacao) return mostrar(telaGaveta(projeto!, hoje(), e.message), 'mais');
+    throw e;
+  }
+  const texto = `Levar ${r.lancamentos} gasto${r.lancamentos > 1 ? 's' : ''} da gaveta para "${destino}"?` +
+    (r.aporte > 0 ? ` O que já foi pago (${formatarReais(r.aporte)}) entra junto como aporte de recurso próprio, e o saldo da obra não muda.` : '');
+  if (!confirm(texto)) return;
+  if (await gravar(r.projeto)) {
+    aviso('Gastos incorporados à obra');
+    irPara('inicio');
+  }
 }
 
 /** TAO descontada na liberação: corrige o valor pelo extrato (mantém a data da liberação). */
@@ -748,6 +776,7 @@ raiz.addEventListener('click', async (ev) => {
   if (acao === 'exportar') return exportarExcel();
   if (acao === 'desbloquear-faceid') return desbloquear(() => sessao.desbloquearComFaceId());
   if (acao === 'usar-senha') return mostrarBloqueio(undefined, true);
+  if (acao === 'gaveta') return mostrar(telaGaveta(projeto!, hoje()), 'mais');
   if (acao === 'recuperar-senha') {
     await desbloquear(() => sessao.desbloquearComFaceId());
     if (!sessao.bloqueado()) mostrar(telaRedefinirSenha());
@@ -831,6 +860,7 @@ raiz.addEventListener('submit', (ev) => {
   if (form.id === 'form-pagar') void pagar(form);
   if (form.id === 'form-entrar') return void entrarComSenha(String(new FormData(form).get('senha') ?? ''));
   if (form.id === 'form-redefinir-senha') return void redefinirSenha(form);
+  if (form.id === 'form-incorporar') return void incorporar(form);
   if (form.id === 'form-criar-senha') return void criarSenha(form);
   if (form.id === 'form-trocar-senha') return void trocarSenha(form);
   if (form.id === 'form-restaurar') return void abrirBackupComSenha(form);

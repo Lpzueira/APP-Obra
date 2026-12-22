@@ -133,3 +133,37 @@ export function acertarSaldo(p: Projeto, saldoNoBanco: Centavos, data: DataISO, 
 export function entradasOrdenadas(p: Projeto): Entrada[] {
   return [...p.entradas].sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
 }
+
+// ---------------------------------------------------------------- gaveta da etapa futura
+
+/**
+ * "Incorporar à obra": traz os gastos da gaveta (ex.: fundação da etapa 2, paga com recurso próprio
+ * por fora) para a etapa da obra escolhida. Como esse dinheiro nunca passou pelo caixa da obra,
+ * o que já foi pago entra junto como aporte de recurso próprio: o saldo da obra não muda.
+ * O que ainda está a pagar vira conta a pagar da obra.
+ */
+export function incorporarGaveta(p: Projeto, etapaGaveta: string, etapaDestino: string, hoje: DataISO): { projeto: Projeto; aporte: Centavos; lancamentos: number } {
+  if (!p.etapasForaDoOrcamento?.includes(etapaGaveta)) throw new ErroOperacao('Essa etapa não está na gaveta.');
+  if (!p.etapasGasto.includes(etapaDestino) || p.etapasForaDoOrcamento.includes(etapaDestino)) {
+    throw new ErroOperacao('Escolha uma etapa da obra para receber os gastos.');
+  }
+  const copia = structuredClone(p);
+  const daGaveta = copia.lancamentos.filter((l) => l.etapa === etapaGaveta);
+  if (!daGaveta.length) throw new ErroOperacao('A gaveta está vazia.');
+  let aporte = 0;
+  for (const l of daGaveta) {
+    l.etapa = etapaDestino;
+    for (const parc of l.parcelas) if (parc.pagamento) aporte += parc.valor;
+  }
+  if (aporte > 0) {
+    copia.entradas.push({
+      id: `E-${novoId().slice(2)}`,
+      data: hoje,
+      descricao: `Recurso próprio já pago em "${etapaGaveta}" (incorporado à obra)`,
+      origem: ORIGENS.proprio,
+      valor: aporte,
+      recebida: true,
+    });
+  }
+  return { projeto: copia, aporte, lancamentos: daGaveta.length };
+}

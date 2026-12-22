@@ -63,35 +63,45 @@ describe('regras da planilha 2.12', () => {
     expect(taoDaLiberacao(c, 10_000_00)).toBe(Math.round((10_000_00 * 0.015 * c.financiamentoObra) / total));
   });
 
-  it('gasto de etapa fora do orçamento conta no caixa, mas não no orçado nem na PLS', async () => {
-    const { adicionarLancamento, calcularResumo } = await import('../src/dominio');
+  it('gaveta da etapa futura: fica fora de todos os valores da obra e pode ser incorporada depois', async () => {
+    const { adicionarLancamento, calcularResumo, incorporarGaveta, pagarTitulo, titulosDoProjeto } = await import('../src/dominio');
     const base = projetoExemplo();
     const cat = base.categoriasConstrucao[0]!;
-    base.etapasGasto.push('Etapa futura (fora da Caixa)');
-    base.etapasForaDoOrcamento = ['Etapa futura (fora da Caixa)'];
-    const novo = { id: 'L-futura', fornecedor: 'Pedreiro', descricao: 'Fundação futura', categoria: cat, etapa: 'Etapa futura (fora da Caixa)', forma: base.formasPagamento[0]!, origem: ORIGENS.proprio, valorTotal: 1_000_00, quantidadeParcelas: 1, primeiroVencimento: HOJE };
-    const { projeto: p } = adicionarLancamento(base, novo as never);
+    const fora = 'Etapa futura (fora da Caixa)';
+    base.etapasGasto.push(fora);
+    base.etapasForaDoOrcamento = [fora];
+    const novo = { id: 'L-futura', fornecedor: 'Pedreiro', descricao: 'Fundação futura', categoria: cat, etapa: fora, forma: base.formasPagamento[0]!, origem: ORIGENS.proprio, valorTotal: 1_000_00, quantidadeParcelas: 1, primeiroVencimento: HOJE };
+    let p = adicionarLancamento(base, novo as never).projeto;
+    const chave = titulosDoProjeto(p, HOJE).find((t) => t.etapa === fora)!.chave;
+    p = pagarTitulo(p, chave, { data: HOJE, banco: base.bancos[0]!, origem: ORIGENS.proprio });
     const r0 = calcularResumo(base, HOJE);
     const r1 = calcularResumo(p, HOJE);
-    expect(r1.comprometido - r0.comprometido).toBe(1_000_00);
-    const g0 = r0.porCategoria.find((g) => g.nome === cat)!;
-    const g1 = r1.porCategoria.find((g) => g.nome === cat)!;
-    expect(g1.total - g0.total).toBe(1_000_00);
-    expect(g1.saldoDoOrcado).toBe(g0.saldoDoOrcado);
-    expect(r1.comparacaoPLS.comprometidoEmConstrucao).toBe(r0.comparacaoPLS.comprometidoEmConstrucao);
-    expect(calcularSaude(p, HOJE).comprometidoConstrucao).toBe(calcularSaude(base, HOJE).comprometidoConstrucao);
-    // não entra no recurso próprio do contrato nem no "% do orçamento" da tela inicial
+    // nada da obra muda: saldo, totais, orçamento, recurso próprio, PLS, Saúde
+    for (const k of ['pago', 'aPagar', 'comprometido', 'saldoAtual', 'saldoProjetado', 'percentualPagoDoOrcamento', 'percentualComprometidoDoOrcamento'] as const) {
+      expect(r1[k], k).toBe(r0[k]);
+    }
     expect(r1.recursoProprio).toEqual(r0.recursoProprio);
-    expect(r1.percentualComprometidoDoOrcamento).toBe(r0.percentualComprometidoDoOrcamento);
-    expect(r1.percentualPagoDoOrcamento).toBe(r0.percentualPagoDoOrcamento);
-    // mas aparece separado, e o caixa enxerga a saída
-    expect(r1.foraDaObra).toEqual({ pago: 0, aPagar: 1_000_00, etapas: ['Etapa futura (fora da Caixa)'] });
-    expect(r0.saldoProjetado - r1.saldoProjetado).toBe(1_000_00);
-    const { telaInicio } = await import('../src/app/telas');
-    const { montarPainel } = await import('../src/app/painel');
-    const html = telaInicio(montarPainel(p, HOJE)).html;
-    expect(html).toContain('Adiantado para depois');
-    expect(html).toContain('Etapa futura (fora da Caixa)');
-    expect(telaInicio(montarPainel(base, HOJE)).html).not.toContain('Adiantado para depois');
+    expect(r1.porCategoria).toEqual(r0.porCategoria.map((g) => ({ ...g })));
+    expect(r1.comparacaoPLS).toEqual(r0.comparacaoPLS);
+    expect(calcularSaude(p, HOJE).comprometidoConstrucao).toBe(calcularSaude(base, HOJE).comprometidoConstrucao);
+    expect(r1.foraDaObra).toEqual({ pago: 1_000_00, aPagar: 0, etapas: [fora] });
+    // no modo "como a planilha 2.12" (só para conferir a importação) ela volta aos totais
+    expect(calcularResumo(p, HOJE, { incluirForaDaObra: true }).pago - r0.pago).toBe(1_000_00);
+    // fora da lista de contas e da tela inicial; aparece na tela da gaveta e no botão de Mais
+    const { listarContas } = await import('../src/app/telas-contas');
+    expect(listarContas(p, HOJE, 'todas').some((t) => t.etapa === fora)).toBe(false);
+    const { telaGaveta } = await import('../src/app/telas-etapa8');
+    const g = telaGaveta(p, HOJE).html;
+    expect(g).toContain('Pedreiro');
+    expect(g).toContain('Incorporar à obra');
+    // incorporar: os gastos vão para a etapa escolhida e o pago entra como aporte; o saldo não muda
+    const destino = base.etapasGasto[0]!;
+    const inc = incorporarGaveta(p, fora, destino, HOJE);
+    expect([inc.aporte, inc.lancamentos]).toEqual([1_000_00, 1]);
+    const r2 = calcularResumo(inc.projeto, HOJE);
+    expect(r2.saldoAtual).toBe(r1.saldoAtual);
+    expect(r2.pago - r1.pago).toBe(1_000_00);
+    expect(r2.foraDaObra.pago).toBe(0);
+    expect(() => incorporarGaveta(p, fora, fora, HOJE)).toThrow();
   });
 });
