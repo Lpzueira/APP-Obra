@@ -122,7 +122,7 @@ export function barra(rotulo: string, valor: number, cor: string, marca?: number
 }
 
 export function telaBoasVindas(erro?: string): Bruto {
-  return h`<header class="title"><h1>APP OBRA</h1></header>
+  return h`<header class="title"><h1>Obra</h1></header>
   <section class="card">
     <h2>Vamos começar</h2>
     <p class="texto">Escolha a sua planilha <b>Controle de Projeto</b> (.xlsx). O app lê tudo, confere os totais e mostra um relatório antes de guardar.</p>

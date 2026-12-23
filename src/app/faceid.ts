@@ -40,10 +40,11 @@ function segredoPrf(c: PublicKeyCredential): ArrayBuffer | undefined {
 }
 
 /** Usa o Face ID e devolve o segredo PRF da chave-senha. */
-export async function lerSegredo(reg: RegistroFaceId): Promise<ArrayBuffer> {
+export async function lerSegredo(reg: RegistroFaceId, sinal?: AbortSignal): Promise<ArrayBuffer> {
   let c: PublicKeyCredential;
   try {
     c = (await navigator.credentials.get({
+      signal: sinal,
       publicKey: {
         challenge: aleatorio(32),
         allowCredentials: [{ type: 'public-key', id: deBase64(reg.credencial) }],

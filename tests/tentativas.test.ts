@@ -42,3 +42,23 @@ describe('freio de tentativas de senha', () => {
     expect(telaBloqueio(false, 'x', true, true).html).not.toContain('recuperar-senha');
   });
 });
+
+describe('tela de entrada (textos e desenho)', () => {
+  it('mostra "Obra", a frase e o aviso de proteção depois de "Esqueci a senha"', () => {
+    const html = telaBloqueio(true).html;
+    expect(html).toContain('<h1>Obra</h1>');
+    expect(html).not.toContain('APP OBRA');
+    const iFrase = html.indexOf('Sua construção na palma da mão.');
+    const iEsqueci = html.indexOf('Esqueci a senha');
+    const iProtegido = html.indexOf('Os dados estão protegidos.');
+    expect(iFrase).toBeGreaterThan(html.indexOf('<h1>Obra</h1>'));
+    expect(iEsqueci).toBeGreaterThan(iFrase);
+    expect(iProtegido).toBeGreaterThan(iEsqueci);
+  });
+  it('o desenho da casa não usa estilo embutido (bloqueado pela segurança do app)', () => {
+    const html = telaBloqueio(true).html;
+    expect(html).toContain('class="casa-svg"');
+    expect(html).not.toMatch(/style=/);
+    expect(html).not.toMatch(/https?:\/\//);
+  });
+});

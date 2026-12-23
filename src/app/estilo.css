@@ -179,8 +179,26 @@ body.travado { overflow: hidden; }
 .espaco { margin-top: 10px; }
 .bloqueio { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; gap: 12px;
   padding: calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px); max-width: 480px; margin: 0 auto; text-align: center; }
-.bloqueio .cadeado { font-size: 56px; }
-.bloqueio h1 { font-size: 30px; font-weight: 800; }
+.bloqueio h1 { font-size: 34px; font-weight: 800; }
+.bloqueio .slogan { white-space: nowrap; margin-bottom: 8px; }
+.bloqueio .protegido { margin-top: 4px; font-size: 14px; }
+/* Casa com jardim: movimento leve só na tela de entrada */
+.bloqueio .casa { display: flex; justify-content: center; }
+.casa-svg { display: block; overflow: visible; }
+.casa-raios { transform-box: view-box; transform-origin: 165px 38px; animation: casa-gira 12s linear infinite; }
+.casa-nuvem { animation: casa-nuvem 9s ease-in-out infinite; }
+.casa-arvore { transform-box: view-box; transform-origin: 46px 150px; animation: casa-balanca 3.5s ease-in-out infinite; }
+.casa-fumaca circle { transform-box: fill-box; transform-origin: center; opacity: 0; animation: casa-fumaca 3s ease-out infinite; }
+.casa-fumaca circle:nth-child(2) { animation-delay: 1s; }
+.casa-fumaca circle:nth-child(3) { animation-delay: 2s; }
+@keyframes casa-gira { to { transform: rotate(360deg); } }
+@keyframes casa-nuvem { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(55px); } }
+@keyframes casa-balanca { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes casa-fumaca { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 20% { opacity: .85; } 100% { transform: translate(-10px, -40px) scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .casa-raios, .casa-nuvem, .casa-arvore { animation: none; }
+  .casa-fumaca circle { animation: none; opacity: 0; }
+}
 .bloqueio .field { text-align: left; }
 .form-bloqueio { display: flex; flex-direction: column; gap: 4px; }
 .ajuda { margin-top: 8px; color: var(--sub); font-size: 14px; }
@@ -193,3 +211,4 @@ body.travado { overflow: hidden; }
 .saude-cat .row { align-items: flex-start; gap: 8px; }
 .saude-cat .note { margin: 2px 0 6px; }
 .card .big { font-size: 26px; margin: 4px 0; }
+@media (prefers-color-scheme: light) { .casa-nuvem { fill: #d3e1ee; } }

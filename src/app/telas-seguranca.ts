@@ -1,6 +1,7 @@
 /** Telas de proteção: entrada com Face ID/senha, criar senha, backup e restauração. */
 import { calcularResumo, formatarReais as reais, type Projeto } from '../dominio';
 import { bruto, h, type Bruto } from './html';
+import { CASA_SVG } from './casa';
 
 const erroHtml = (erro?: string) =>
   erro ? h`<div class="alert a-problema" role="alert"><span class="e" aria-hidden="true">⛔</span><span>${erro}</span></div>` : '';
@@ -30,9 +31,9 @@ export function lembreteBackup(protegido: boolean, ultimo: string | undefined, a
 
 export function telaBloqueio(comFaceId: boolean, erro?: string, mostrarSenha = !comFaceId, recuperar = false): Bruto {
   return h`<div class="bloqueio">
-    <div class="cadeado" aria-hidden="true">🏠</div>
-    <h1>APP OBRA</h1>
-    <p class="sub">Os dados estão protegidos.</p>
+    <div class="casa">${bruto(CASA_SVG)}</div>
+    <h1>Obra</h1>
+    <p class="sub slogan">Sua construção na palma da mão.</p>
     ${erroHtml(erro)}
     ${comFaceId ? h`<button class="btn" data-acao="desbloquear-faceid">Entrar com Face ID</button>` : ''}
     ${
@@ -52,13 +53,14 @@ export function telaBloqueio(comFaceId: boolean, erro?: string, mostrarSenha = !
       }
       <p class="note">Sem a senha e sem o Face ID, ninguém consegue abrir estes dados — nem nós. Se você tem uma cópia da planilha exportada, dá para apagar o app, instalar de novo e importar a planilha.</p>
     </details>
+    <p class="sub protegido">🔒 Os dados estão protegidos.</p>
   </div>`;
 }
 
 export function telaCriarSenha(erro?: string, podePular = true): Bruto {
   return h`<header class="title"><h1>Proteger os dados</h1></header>
   <section class="card">
-    <p class="texto">Crie uma senha para o APP OBRA. Os dados ficam <b>cifrados</b> no iPhone e o backup só abre com ela.</p>
+    <p class="texto">Crie uma senha para o app Obra. Os dados ficam <b>cifrados</b> no iPhone e o backup só abre com ela.</p>
     <div class="alert a-atencao"><span class="e" aria-hidden="true">⚠️</span><span><b>Anote a senha num lugar seguro.</b> Se esquecer a senha e perder o Face ID, os dados não podem ser recuperados.</span></div>
     ${erroHtml(erro)}
   </section>

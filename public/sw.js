@@ -8,7 +8,7 @@
  * - Demais arquivos: têm o nome com "impressão digital" (mudam a cada versão), então a cópia
  *   guardada serve sempre.
  */
-const CACHE = 'app-obra-v1';
+const CACHE = 'app-obra-v2';
 
 self.addEventListener('install', (ev) => {
   ev.waitUntil(

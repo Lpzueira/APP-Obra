@@ -177,3 +177,12 @@ Prova real (privada): Resumo (categorias, etapas, origem, meses, alertas), Orça
 2. Toque em **Compartilhar** → **Adicionar à Tela de Início**.
 3. Abra o app **pelo ícone** (não pela aba do Safari: são armazenamentos separados) e importe a planilha.
 4. Crie a senha, ligue o Face ID e faça o primeiro backup (Mais → Fazer backup agora → Salvar em Arquivos → iCloud Drive).
+
+## Tela de entrada nova (2026-12-23)
+
+- Nome visível do app: **Obra** (tela de entrada, aba do navegador, manifesto). Os identificadores internos ("APP OBRA" no cofre, no backup e na chave do Face ID) **não mudaram**, para não invalidar dados, backups e o Face ID já cadastrados.
+- Frase "Sua construção na palma da mão." numa linha; "🔒 Os dados estão protegidos." abaixo de "Esqueci a senha".
+- Desenho próprio da casa com jardim (`src/app/casa.ts`, SVG sem estilo embutido, compatível com a CSP). Animações no `estilo.css`; param com "Reduzir movimento".
+- Ícones (`public/*.png`) gerados a partir do mesmo desenho, parado, com fundo de céu.
+- **Face ID automático:** ao abrir o app trancado (ou voltar a ele), o Face ID é chamado sozinho, uma vez por abertura. A confirmação do iPhone continua (regra da Apple). Se o iPhone recusar a chamada sem toque, a tela fica com o botão, sem erro; tocar no botão ou em "Usar a senha" cancela o pedido automático (AbortSignal) antes de seguir.
+- Teste de ponta a ponta privado: `dados-privados/e2e-entrada.cjs` (11 verificações).
