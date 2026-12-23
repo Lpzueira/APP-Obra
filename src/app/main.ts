@@ -518,46 +518,11 @@ async function salvarEdicaoGasto(form: HTMLFormElement): Promise<void> {
 
 let fimDaEspera: ReturnType<typeof setTimeout> | undefined;
 
-/**
- * Face ID automático: ao abrir o app (ou voltar a ele) trancado, o Face ID é chamado sozinho,
- * uma vez por abertura, sem precisar tocar no botão. A confirmação da Apple continua aparecendo
- * (regra do iPhone). Se o iPhone recusar a chamada sem toque, fica a tela com o botão, sem erro.
- */
-let faceIdAutoFeito = false;
-/** Pedido automático em andamento: um toque no botão cancela este e faz um pedido novo. */
-let faceIdAuto: AbortController | undefined;
-
-function cancelarFaceIdAutomatico(): void {
-  faceIdAuto?.abort();
-  faceIdAuto = undefined;
-}
-
-async function faceIdAutomatico(): Promise<void> {
-  if (faceIdAuto || !sessao.bloqueado() || document.visibilityState !== 'visible') return;
-  const pedido = new AbortController();
-  faceIdAuto = pedido;
-  try {
-    projeto = await sessao.desbloquearComFaceId(pedido.signal);
-  } catch {
-    return; // recusado, cancelado ou trocado por um toque: a tela de entrada continua como está
-  } finally {
-    if (faceIdAuto === pedido) faceIdAuto = undefined;
-  }
-  if (pedido.signal.aborted) return;
-  aposEntrar();
-  irPara('inicio');
-}
-
 function mostrarBloqueio(erro?: string, comSenha?: boolean): void {
   const t = lerTentativas();
   const s = segundosParaEsperar(t, Date.now());
   if (!erro && s > 0) erro = mensagemDeErro(t, Date.now());
-  const senhaAberta = comSenha ?? (!sessao.temFaceId() || s > 0);
-  mostrar(telaBloqueio(sessao.temFaceId(), erro, senhaAberta, sugerirRecuperacao(t)));
-  if (sessao.temFaceId() && !erro && !senhaAberta && !faceIdAutoFeito) {
-    faceIdAutoFeito = true;
-    void faceIdAutomatico();
-  }
+  mostrar(telaBloqueio(sessao.temFaceId(), erro, comSenha ?? (!sessao.temFaceId() || s > 0), sugerirRecuperacao(t)));
   clearTimeout(fimDaEspera);
   // quando a espera acaba, tira o aviso de "aguarde" da tela
   if (s > 0) fimDaEspera = setTimeout(() => { if (sessao.bloqueado()) mostrarBloqueio('Pode tentar a senha de novo.', true); }, s * 1000);
@@ -592,7 +557,6 @@ const mensagem = (e: unknown, padrao: string) =>
   e instanceof ErroCofre || e instanceof ErroFaceId ? e.message : (console.error(e), padrao);
 
 async function desbloquear(como: () => Promise<Projeto>): Promise<void> {
-  cancelarFaceIdAutomatico();
   mostrar(telaCarregando('Abrindo…'));
   try {
     projeto = await como();
@@ -811,10 +775,9 @@ raiz.addEventListener('click', async (ev) => {
   if (acao === 'confirmar-importacao') return confirmarImportacao();
   if (acao === 'exportar') return exportarExcel();
   if (acao === 'desbloquear-faceid') return desbloquear(() => sessao.desbloquearComFaceId());
-  if (acao === 'usar-senha') { cancelarFaceIdAutomatico(); return mostrarBloqueio(undefined, true); }
+  if (acao === 'usar-senha') return mostrarBloqueio(undefined, true);
   if (acao === 'gaveta') return mostrar(telaGaveta(projeto!, hoje()), 'mais');
   if (acao === 'recuperar-senha') {
-    cancelarFaceIdAutomatico();
     await desbloquear(() => sessao.desbloquearComFaceId());
     if (!sessao.bloqueado()) mostrar(telaRedefinirSenha());
     return;
@@ -942,10 +905,8 @@ let escondidoEm = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     escondidoEm = Date.now();
-    faceIdAutoFeito = false; // na próxima volta ao app trancado, chama o Face ID de novo
     return;
   }
-  if (sessao.bloqueado() && !faceIdAutoFeito && !document.querySelector('#form-entrar')) return mostrarBloqueio();
   if (sessao.protegido() && !sessao.bloqueado() && escondidoEm && Date.now() - escondidoEm > TRANCAR_APOS_MS) {
     sessao.bloquear();
     projeto = undefined;

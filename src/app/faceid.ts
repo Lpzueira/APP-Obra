@@ -40,11 +40,10 @@ function segredoPrf(c: PublicKeyCredential): ArrayBuffer | undefined {
 }
 
 /** Usa o Face ID e devolve o segredo PRF da chave-senha. */
-export async function lerSegredo(reg: RegistroFaceId, sinal?: AbortSignal): Promise<ArrayBuffer> {
+export async function lerSegredo(reg: RegistroFaceId): Promise<ArrayBuffer> {
   let c: PublicKeyCredential;
   try {
     c = (await navigator.credentials.get({
-      signal: sinal,
       publicKey: {
         challenge: aleatorio(32),
         allowCredentials: [{ type: 'public-key', id: deBase64(reg.credencial) }],
@@ -61,15 +60,16 @@ export async function lerSegredo(reg: RegistroFaceId, sinal?: AbortSignal): Prom
   return s;
 }
 
-/** Cria a chave-senha do APP OBRA (pede o Face ID) e já lê o segredo PRF. */
+/** Cria a chave-senha do app Obra (pede o Face ID) e já lê o segredo PRF. */
 export async function registrarFaceId(): Promise<{ registro: RegistroFaceId; segredo: ArrayBuffer }> {
   const salPrf = aleatorio(32);
   let c: PublicKeyCredential;
   try {
     c = (await navigator.credentials.create({
       publicKey: {
-        rp: { name: 'APP OBRA' },
-        user: { id: aleatorio(16), name: 'APP OBRA', displayName: 'APP OBRA' },
+        // Nome que o iPhone mostra na janela da chave-senha ("chave-senha de Obra").
+        rp: { name: 'Obra' },
+        user: { id: aleatorio(16), name: 'Obra', displayName: 'Obra' },
         challenge: aleatorio(32),
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
         authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'required', userVerification: 'required' },

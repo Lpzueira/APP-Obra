@@ -48,10 +48,10 @@ export async function desbloquearComSenha(senha: string): Promise<Projeto> {
   return p;
 }
 
-export async function desbloquearComFaceId(sinal?: AbortSignal): Promise<Projeto> {
+export async function desbloquearComFaceId(): Promise<Projeto> {
   const f = estado.cofre?.faceId;
   if (!f) throw new ErroCofre('O Face ID não está ligado.');
-  const kek = await chaveDoFaceId(await lerSegredo(f, sinal));
+  const kek = await chaveDoFaceId(await lerSegredo(f));
   let c: CryptoKey;
   try {
     c = await destrancarChave(f.chave, kek);
