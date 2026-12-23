@@ -1,6 +1,10 @@
 /** O que a aba CAIXA mostra, já calculado (sem HTML). */
 import {
+  alertaLiberacao,
+  andamentosOrdenados,
   formatarPercentual,
+  type AlertaLiberacao,
+  type AndamentoEstimado,
   checklistDaEtapa,
   liberacoes,
   somarMeses,
@@ -62,6 +66,8 @@ export interface PainelCaixa {
   juros: JuroVisto[];
   jurosTotal: Centavos;
   jurosMaior: Centavos;
+  /** Andamento estimado entre as PLS e a comparação com a meta da próxima medição. */
+  andamento?: { situacao: AlertaLiberacao; ultima?: AndamentoEstimado };
 }
 
 const ROTULO: Record<EtapaVista['situacao'], [string, Tom]> = {
@@ -143,5 +149,13 @@ export function montarCaixa(p: Projeto, hoje: DataISO): PainelCaixa {
     juros,
     jurosTotal: juros.reduce((s, j) => s + j.valor, 0),
     jurosMaior: Math.max(0, ...juros.map((j) => j.valor)),
+    ...andamentoDaCaixa(p, hoje),
   };
+}
+
+function andamentoDaCaixa(p: Projeto, hoje: DataISO): Pick<PainelCaixa, 'andamento'> {
+  const situacao = alertaLiberacao(p, hoje);
+  if (!situacao) return {};
+  const ultima = andamentosOrdenados(p).at(-1);
+  return { andamento: { situacao, ...(ultima ? { ultima } : {}) } };
 }

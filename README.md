@@ -187,3 +187,15 @@ Prova real (privada): Resumo (categorias, etapas, origem, meses, alertas), Orça
 - **Face ID só no toque (decisão do dono, 2026-12-23):** testamos chamar o Face ID sozinho ao abrir, mas a janela do iPhone ("Iniciar Sessão… Usar Chave-senha") cobria a tela de entrada logo na abertura. O dono preferiu que o Face ID comece só ao tocar em "Entrar com Face ID". A janela do iPhone não pode ser removida.
 - Chave-senha registrada com o nome **"Obra"** (antes "APP OBRA"). Vale para Face ID ligado a partir desta versão; quem já tinha ligado precisa desligar e ligar de novo em Mais → Segurança e backup. O nome não participa da cifra: os dados não mudam.
 - Teste de ponta a ponta privado: `dados-privados/e2e-entrada.cjs` (11 verificações).
+
+## Alertas de acompanhamento (2026-12-23)
+
+Pedido do dono: itens 1 a 5 (o checklist de documentos já estava resolvido fora do app). Regras em `src/dominio/alertas.ts`:
+
+1. **Falta dinheiro para as contas da semana:** contas atrasadas + as que vencem em 7 dias passam do saldo de hoje (vermelho, abre Contas).
+2. **Saldo negativo previsto:** primeiro mês negativo nos próximos 6 (vermelho se faltar menos de 4 semanas; abre a Saúde da obra).
+3. **Valor fora do padrão:** ao salvar um gasto novo, se o total for ≥ 4× a mediana da categoria (com ≥ 5 compras) e > R$ 3.000. Botões "Corrigir o valor" e "Está certo, salvar". Ainda não vale para a edição de um gasto já lançado.
+4. **Liberação em risco:** campo "Andamento da obra" na aba CAIXA (estimativa acumulada, como na PLS; não aceita menos que o medido). O ritmo entre os dois últimos pontos (medição ou estimativa) projeta o andamento na data da próxima medição. Sem estimativa nos últimos 14 dias e com a medição a ≤ 30 dias, o app pede a estimativa.
+5. **Mão de obra à frente da obra:** pago da categoria "Mão de Obra" ÷ orçado supera o andamento (estimativa mais nova ou medição) em 10 pontos ou mais, com a tendência de 4 semanas.
+
+As estimativas ficam no projeto (cifradas e no backup), mas **não vão para o Excel exportado** (como o checklist da vistoria); importar uma planilha as apaga. Teste privado: `dados-privados/e2e-alertas.cjs` (19 verificações).

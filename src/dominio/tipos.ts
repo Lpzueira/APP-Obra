@@ -158,6 +158,16 @@ export interface Projeto {
   lancamentos: Lancamento[];
   entradas: Entrada[];
   caixa: ConfigCaixa;
+  /**
+   * Estimativas do andamento físico entre uma PLS e outra (do dono ou do engenheiro),
+   * em fração acumulada da obra (0,28 = 28%). Servem para prever se a próxima medição bate a meta.
+   */
+  andamentoEstimado?: AndamentoEstimado[];
+}
+
+export interface AndamentoEstimado {
+  data: DataISO;
+  percentual: number;
 }
 
 export type Status = 'Pago' | 'Pendente' | 'Atrasado';

@@ -1,5 +1,5 @@
 /** Tela "Novo gasto": lança uma vez, as parcelas são geradas sozinhas. */
-import { ORIGENS, dividirEmParcelas, formatarReais as reais, type DataISO, type Lancamento, type Projeto } from '../dominio';
+import { ORIGENS, dividirEmParcelas, formatarReais as reais, type DataISO, type Lancamento, type Projeto, type ValorForaDoPadrao } from '../dominio';
 import { bruto, h, type Bruto } from './html';
 import { dataCurta } from './painel';
 import { origensDePagamento } from './telas-contas';
@@ -57,7 +57,7 @@ export function textoParcelas(total: number, n: number): string {
 export function telaNovo(
   p: Projeto,
   r: RascunhoGasto,
-  opcoes: { erros?: string[]; duplicados?: Lancamento[]; previa?: string } = {},
+  opcoes: { erros?: string[]; duplicados?: Lancamento[]; foraDoPadrao?: ValorForaDoPadrao; previa?: string } = {},
 ): Bruto {
   const sel = (nome: string, lista: string[], atual: string) =>
     h`<select name="${nome}" id="f-${nome}">${lista.map((x) => h`<option ${x === atual ? bruto('selected') : ''}>${x}</option>`)}</select>`;
@@ -69,6 +69,12 @@ export function telaNovo(
 
   return h`<header class="title"><h1>Novo gasto</h1></header>
   <form id="form-novo" novalidate autocomplete="off">
+    ${
+      opcoes.foraDoPadrao
+        ? h`<div class="alert a-atencao" role="alert"><span class="e" aria-hidden="true">🔎</span><span><b>Esse valor está bem acima do normal.</b><br>${reais(opcoes.foraDoPadrao.valor)} em <b>${opcoes.foraDoPadrao.categoria}</b> é cerca de ${opcoes.foraDoPadrao.vezes} vezes o valor comum dessa categoria (${reais(opcoes.foraDoPadrao.comum)}). O maior gasto até hoje foi ${reais(opcoes.foraDoPadrao.maior)}.<br>Pode ter sido um zero a mais. Confere?</span></div>
+    <button class="btn sec" type="button" data-acao="corrigir-valor">Corrigir o valor</button>`
+        : ''
+    }
     <label class="field grande"><span>Valor total (R$)</span><input name="valor" inputmode="decimal" placeholder="0,00" value="${r.valor}" required autofocus></label>
     <label class="field"><span>Fornecedor</span><input name="fornecedor" list="lista-forn" value="${r.fornecedor}" placeholder="Loja, prestador…" required></label>
     <datalist id="lista-forn">${fornecedoresConhecidos(p).map((f) => h`<option value="${f}">`)}</datalist>
@@ -109,7 +115,9 @@ export function telaNovo(
             (d) => h`${d.fornecedor}${d.descricao && d.descricao !== d.fornecedor ? ` · ${d.descricao}` : ''} · ${reais(d.parcelas.reduce((s, x) => s + x.valor, 0))}${d.emissao ? ` · ${dataCurta(d.emissao)}` : ''}<br>`,
           )}</span></div>
           <button class="btn" type="submit" name="mesmoAssim" value="1">Salvar mesmo assim</button>`
-        : h`<button class="btn" type="submit">Salvar gasto</button>`
+        : opcoes.foraDoPadrao
+          ? h`<button class="btn" type="submit" name="mesmoAssim" value="1">Está certo, salvar</button>`
+          : h`<button class="btn" type="submit">Salvar gasto</button>`
     }
     <button class="btn sec" type="button" data-acao="inicio">Cancelar</button>
   </form>`;

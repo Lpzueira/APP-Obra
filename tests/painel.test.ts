@@ -26,7 +26,8 @@ describe('Painel da tela inicial', () => {
 
   it('avisos: atrasadas e próxima medição', () => {
     expect(p.avisos[0]).toMatchObject({ tom: 'problema' });
-    expect(p.avisos.some((a) => /Próxima medição/.test(a.titulo) && /Etapa 2/.test(a.texto))).toBe(true);
+    // perto da medição e sem estimativa de andamento, o aviso pede a estimativa (no lugar de "Próxima medição")
+    expect(p.avisos.some((a) => /Próxima medição|Informe o andamento/.test(a.titulo) && /Etapa 2/.test(a.texto))).toBe(true);
   });
 
   it('aviso de orçamento com concordância certa', () => {

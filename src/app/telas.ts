@@ -101,7 +101,10 @@ export function telaInicio(p: Painel, lembrete?: string, alertaSenha?: string): 
   ${
     p.avisos.length
       ? h`<section class="card" aria-labelledby="t-av"><h2 id="t-av">Atenção</h2>${p.avisos.map(
-          (a) => h`<div class="alert a-${a.tom}"><span class="e" aria-hidden="true">${iconeTom[a.tom]}</span><span><b>${a.titulo}.</b> ${a.texto}</span></div>`,
+          (a) =>
+            a.acao
+              ? h`<button class="alert alert-b a-${a.tom}" data-acao="${a.acao}"><span class="e" aria-hidden="true">${iconeTom[a.tom]}</span><span><b>${a.titulo}.</b> ${a.texto}</span><span class="seta" aria-hidden="true">›</span></button>`
+              : h`<div class="alert a-${a.tom}"><span class="e" aria-hidden="true">${iconeTom[a.tom]}</span><span><b>${a.titulo}.</b> ${a.texto}</span></div>`,
         )}</section>`
       : ''
   }

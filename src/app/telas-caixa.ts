@@ -30,6 +30,7 @@ export function telaCaixa(c: PainelCaixa): Bruto {
 
   <h2 class="day">Etapas da obra</h2>
   <ul class="card lista">${c.etapas.map(itemEtapa)}</ul>
+  ${c.andamento ? cardAndamento(c.andamento) : ''}
 
   ${
     c.proxima
@@ -121,4 +122,37 @@ export function painelEtapa(p: Projeto, e: EtapaVista, anteriorPendente: string 
         : ''
     }
   </div>`;
+}
+
+/** Card "Andamento da obra": estimativa entre as PLS, comparada com a meta da próxima medição. */
+function cardAndamento(a: NonNullable<PainelCaixa['andamento']>): Bruto {
+  const s = a.situacao;
+  const quando = s.diasAte > 1 ? `em ${s.diasAte} dias` : s.diasAte === 1 ? 'amanhã' : s.diasAte === 0 ? 'hoje' : `atrasada há ${-s.diasAte} dias`;
+  const faltam = Math.max(0, s.meta - s.atual);
+  const mensagem =
+    s.situacao === 'risco'
+      ? h`<div class="alert a-atencao"><span class="e" aria-hidden="true">⚠️</span><span>Faltam ${(faltam * 100).toFixed(1).replace('.', ',')} pontos até a meta.${
+          s.previsto !== undefined ? ` No ritmo das últimas semanas, a obra chega a cerca de ${pct(s.previsto)} em ${dataCurta(s.dataPrevista)}.` : ''
+        } Converse com o engenheiro: liberação atrasada é dinheiro atrasado e mais juros.</span></div>`
+      : s.situacao === 'sem-estimativa'
+        ? h`<div class="alert a-info"><span class="e" aria-hidden="true">ℹ️</span><span>Informe quanto da obra está pronto hoje. Atualize uma vez por semana para o app avisar se a meta está em risco.</span></div>`
+        : s.atual + 1e-9 >= s.meta
+          ? h`<div class="alert a-ok"><span class="e" aria-hidden="true">✅</span><span>A obra já alcançou a meta da próxima medição.</span></div>`
+          : s.previsto !== undefined
+            ? h`<div class="alert a-ok"><span class="e" aria-hidden="true">✅</span><span>No ritmo atual, a obra chega a cerca de ${pct(s.previsto)} em ${dataCurta(s.dataPrevista)}: dentro da meta.</span></div>`
+            : '';
+  return h`<section class="card" aria-labelledby="t-and">
+    <h2 id="t-and">Andamento da obra · ${s.etapa}</h2>
+    <div class="row"><span class="sub">Meta acumulada da próxima PLS</span><b>${pct(s.meta)}</b></div>
+    <div class="row"><span class="sub">Medição prevista</span><b>${dataLonga(s.dataPrevista)} (${quando})</b></div>
+    <div class="row"><span class="sub">Andamento atual</span><b>${pct(s.atual)}</b></div>
+    <p class="note">${
+      s.fonte === 'estimativa' && s.atualEm ? `Sua estimativa de ${dataCurta(s.atualEm)}.` : 'Última medição da CAIXA (ainda sem estimativa sua depois dela).'
+    }</p>
+    ${mensagem}
+    <form id="form-andamento" class="linha-add" autocomplete="off">
+      <input name="percentual" inputmode="decimal" placeholder="% pronto hoje (ex.: 28)" aria-label="Quanto da obra está pronto hoje, em %"><button class="btn-mini" type="submit">Salvar</button>
+    </form>
+    <p class="note">Sua estimativa ou a do engenheiro, em % da obra inteira (acumulado, como na PLS).</p>
+  </section>`;
 }

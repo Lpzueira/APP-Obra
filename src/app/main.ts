@@ -33,6 +33,8 @@ import {
   novoId,
   pagarTitulo,
   possiveisDuplicados,
+  valorForaDoPadrao,
+  registrarAndamento,
   titulosDoProjeto,
   type DataISO,
   type NovoLancamento,
@@ -287,7 +289,8 @@ async function salvarGasto(form: HTMLFormElement, mesmoAssim: boolean): Promise<
   try {
     if (!mesmoAssim) {
       const duplicados = possiveisDuplicados(criarLancamento(dados), projeto!.lancamentos);
-      if (duplicados.length) return mostrarNovo({ duplicados });
+      const foraDoPadrao = valorForaDoPadrao(projeto!, dados.categoria, dados.valorTotal);
+      if (duplicados.length || foraDoPadrao) return mostrarNovo({ duplicados, ...(foraDoPadrao ? { foraDoPadrao } : {}) });
     }
     let { projeto: novo } = adicionarLancamento(projeto!, dados);
     if (r.jaPago) novo = pagarTitulo(novo, `${dados.id}#1`, { data: r.vencimento, banco, origem: r.origemPagamento });
@@ -759,6 +762,16 @@ raiz.addEventListener('click', async (ev) => {
     return;
   }
   if (acao === 'saude') return mostrarSaude();
+  if (acao === 'corrigir-valor') {
+    // volta ao formulário normal (sem o aviso), com o que já foi digitado, e leva ao campo do valor
+    const form = document.querySelector<HTMLFormElement>('#form-novo');
+    if (form) rascunho = lerRascunho(form);
+    mostrarNovo();
+    const campo = document.querySelector<HTMLInputElement>('#form-novo input[name=valor]');
+    campo?.focus();
+    campo?.select();
+    return;
+  }
   if (acao === 'entradas') return mostrarEntradas();
   if (acao === 'mais') return mostrarMais();
   if (acao === 'contas') return mostrarContas();
@@ -884,6 +897,12 @@ raiz.addEventListener('submit', (ev) => {
   }
   if (form.id === 'form-data-prevista') {
     void operarCaixa(n, () => alterarDataPrevista(projeto!, n, String(d.get('data'))), 'Data prevista alterada');
+  }
+  if (form.id === 'form-andamento') {
+    const percentual = lerPercentual(String(d.get('percentual') ?? ''));
+    if (percentual === undefined) return alert('Informe o % da obra pronto hoje (ex.: 28).');
+    void operarCaixa(undefined, () => registrarAndamento(projeto!, hoje(), percentual), 'Andamento salvo');
+    return;
   }
   if (form.id === 'form-check') {
     void operarCaixa(undefined, () => adicionarItemChecklist(projeto!, n, String(d.get('texto') ?? '')), '');

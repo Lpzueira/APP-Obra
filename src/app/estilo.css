@@ -212,3 +212,6 @@ body.travado { overflow: hidden; }
 .saude-cat .note { margin: 2px 0 6px; }
 .card .big { font-size: 26px; margin: 4px 0; }
 @media (prefers-color-scheme: light) { .casa-nuvem { fill: #d3e1ee; } }
+/* Alertas que abrem uma tela ao tocar */
+.alert-b { width: 100%; border: 0; text-align: left; cursor: pointer; align-items: flex-start; }
+.alert-b .seta { margin-left: auto; font-size: 20px; line-height: 1; opacity: .6; }

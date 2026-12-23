@@ -2,6 +2,12 @@
  * O que a TELA INICIAL mostra, já calculado (sem HTML). Função pura e testável.
  */
 import {
+  alertaContasSemana,
+  alertaLiberacao,
+  alertaMaoDeObra,
+  alertaSaldoNegativo,
+  formatarPercentual as pct,
+  tendenciaMaoDeObra,
   calcularResumo,
   foraDoOrcamento,
   diferencaEmDias,
@@ -33,6 +39,8 @@ export interface Aviso {
   tom: Tom;
   titulo: string;
   texto: string;
+  /** Tela que abre ao tocar no aviso (data-acao). */
+  acao?: 'contas' | 'caixa' | 'saude';
 }
 
 export interface Painel {
@@ -53,6 +61,7 @@ export interface Painel {
 }
 
 const LIMITE_ORCAMENTO = 0.9;
+const mesCurto = (m: string) => `${MESES[Number(m.slice(5, 7)) - 1]}/${m.slice(2, 4)}`;
 
 export function montarPainel(p: Projeto, hoje: DataISO): Painel {
   const r = calcularResumo(p, hoje);
@@ -75,6 +84,55 @@ export function montarPainel(p: Projeto, hoje: DataISO): Painel {
     }));
 
   const avisos: Aviso[] = [];
+  // ① falta dinheiro para as contas da semana
+  const semana = alertaContasSemana(p, hoje, r);
+  if (semana) {
+    avisos.push({
+      tom: 'problema',
+      titulo: 'Falta dinheiro para as contas da semana',
+      texto: `Até ${dataCurta(semana.ate)} vencem ${reais(semana.total)} (atrasadas incluídas), mas o saldo é ${reais(semana.saldo)}. Faltam ${reais(semana.falta)}.`,
+      acao: 'contas',
+    });
+  }
+  // ② saldo negativo previsto
+  const negativo = alertaSaldoNegativo(hoje, r);
+  if (negativo) {
+    avisos.push({
+      tom: negativo.semanas < 4 ? 'problema' : 'atencao',
+      titulo: `Saldo negativo previsto em ${mesCurto(negativo.mes)}`,
+      texto: `O saldo previsto fica em ${reais(negativo.saldo)}${negativo.semanas > 0 ? `, daqui a ${negativo.semanas} semana${negativo.semanas > 1 ? 's' : ''}` : ', ainda este mês'}. Planeje um aporte ou adie compras.`,
+      acao: 'saude',
+    });
+  }
+  // ④ liberação em risco / falta informar o andamento
+  const lib = alertaLiberacao(p, hoje);
+  if (lib?.situacao === 'risco') {
+    avisos.push({
+      tom: 'atencao',
+      titulo: `Liberação da ${lib.etapa} em risco`,
+      texto: `A meta da próxima PLS é ${pct(lib.meta)} até ${dataCurta(lib.dataPrevista)}; a obra está em ${pct(lib.atual)}${lib.fonte === 'estimativa' ? ' (sua estimativa)' : ''}` +
+        (lib.previsto !== undefined ? ` e, no ritmo atual, deve chegar a cerca de ${pct(lib.previsto)}` : '') +
+        `. Liberação atrasada é dinheiro atrasado e mais juros.`,
+      acao: 'caixa',
+    });
+  } else if (lib?.situacao === 'sem-estimativa') {
+    avisos.push({
+      tom: 'info',
+      titulo: 'Informe o andamento da obra',
+      texto: `A medição da ${lib.etapa} é ${lib.diasAte > 0 ? `em ${lib.diasAte} dias` : 'agora'} (meta ${pct(lib.meta)}). Atualize em CAIXA quanto da obra está pronto, para o app avisar se a meta está em risco.`,
+      acao: 'caixa',
+    });
+  }
+  // ⑤ mão de obra à frente da obra
+  const mo = alertaMaoDeObra(p, hoje);
+  if (mo) {
+    avisos.push({
+      tom: 'atencao',
+      titulo: 'Mão de obra à frente da obra',
+      texto: `Já foi pago ${pct(mo.consumo)} do orçado de ${mo.categoria.toLowerCase()}, e a obra está em ${pct(mo.obra)}${mo.fonteObra === 'estimativa' ? ' (sua estimativa)' : ''} (+${(mo.diferenca * 100).toFixed(1).replace('.', ',')} pontos). ${tendenciaMaoDeObra(mo)}`.trim(),
+      acao: 'saude',
+    });
+  }
   const { atrasadas } = r.alertas;
   if (atrasadas.quantidade > 0) {
     avisos.push({
@@ -103,7 +161,7 @@ export function montarPainel(p: Projeto, hoje: DataISO): Painel {
     });
   }
   const proxima = liberacoes(p.caixa, hoje).find((l) => !l.liberada);
-  if (proxima) {
+  if (proxima && lib?.situacao !== 'risco' && lib?.situacao !== 'sem-estimativa') {
     const e = proxima.etapa;
     const dias = diferencaEmDias(hoje, e.mesReferencia);
     const quando = dias > 1 ? `em ${dias} dias` : dias === 1 ? 'amanhã' : dias === 0 ? 'hoje' : `atrasada há ${-dias} dias`;
@@ -113,6 +171,9 @@ export function montarPainel(p: Projeto, hoje: DataISO): Painel {
       texto: `${e.nome}, prevista para ${dataCurta(e.mesReferencia)}. Meta: ${Math.round(e.percentualPrevisto * 100)}% da obra, cerca de ${reais(valorPrevistoDaEtapa(p.caixa, e))}.`,
     });
   }
+
+  const peso: Record<Tom, number> = { problema: 0, atencao: 1, info: 2, ok: 3 };
+  avisos.sort((a, b) => peso[a.tom] - peso[b.tom]);
 
   const diferenca = r.avancoMedido - r.avancoPrevisto;
   const situacaoObra: Painel['situacaoObra'] =

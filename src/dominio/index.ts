@@ -8,3 +8,4 @@ export * from './operacoes';
 export * from './caixa-operacoes';
 export * from './edicao';
 export * from './saude';
+export * from './alertas';
