@@ -35,6 +35,9 @@ import {
   possiveisDuplicados,
   valorForaDoPadrao,
   registrarAndamento,
+  anotarItemGuia,
+  definirFaseAtual,
+  marcarItemGuia,
   titulosDoProjeto,
   type DataISO,
   type NovoLancamento,
@@ -62,6 +65,7 @@ import { montarPainel } from './painel';
 import { barraDeAbas, telaBoasVindas, telaCarregando, telaInicio, telaMais, telaRelatorio, type Aba } from './telas';
 import { blocoContas, painelConta, telaContas, type FiltroContas } from './telas-contas';
 import { telaEditarEntrada, telaEditarGasto, telaEntradas, telaGaveta, telaSaude } from './telas-etapa8';
+import { cartaoGuia, resumoGuia, telaFase, telaGuia } from './telas-guia';
 import { rascunhoInicial, telaNovo, textoParcelas, type RascunhoGasto } from './telas-novo';
 
 const raiz = document.getElementById('app')!;
@@ -117,7 +121,7 @@ function irPara(aba: Aba): void {
   if (sessao.bloqueado()) return mostrarBloqueio();
   if (!projeto) return mostrar(telaBoasVindas());
   fecharCamada();
-  if (aba === 'inicio') mostrar(telaInicio(montarPainel(projeto, hoje()), lembreteBackup(sessao.protegido(), sessao.ultimoBackupEm()), alertaSenha), 'inicio');
+  if (aba === 'inicio') mostrar(telaInicio(montarPainel(projeto, hoje()), lembreteBackup(sessao.protegido(), sessao.ultimoBackupEm()), alertaSenha, cartaoGuia(resumoGuia(projeto))), 'inicio');
   else if (aba === 'contas') mostrarContas();
   else if (aba === 'mais') mostrarMais();
   else if (aba === 'caixa') mostrarCaixa();
@@ -400,6 +404,31 @@ async function corrigirTao(form: HTMLFormElement): Promise<void> {
 }
 
 // ---------------------------------------------------------------- Etapa 8: saúde, entradas, editar gasto
+
+let faseAberta = '';
+function mostrarGuia(): void {
+  mostrar(telaGuia(projeto!), 'mais');
+  window.scrollTo(0, 0);
+}
+function mostrarFase(id: string, manterRolagem = false): void {
+  const y = window.scrollY;
+  faseAberta = id;
+  mostrar(telaFase(projeto!, id), 'mais');
+  window.scrollTo(0, manterRolagem ? y : 0);
+}
+async function operarGuia(f: () => Projeto, mensagem = ''): Promise<void> {
+  let novo: Projeto;
+  try {
+    novo = f();
+  } catch (e) {
+    if (e instanceof ErroOperacao) return alert(e.message);
+    throw e;
+  }
+  if (await gravar(novo)) {
+    mostrarFase(faseAberta, true);
+    if (mensagem) aviso(mensagem);
+  }
+}
 
 function mostrarSaude(): void {
   mostrar(telaSaude(calcularSaude(projeto!, hoje())), 'mais');
@@ -762,6 +791,16 @@ raiz.addEventListener('click', async (ev) => {
     return;
   }
   if (acao === 'saude') return mostrarSaude();
+  if (acao === 'guia') return mostrarGuia();
+  if (acao === 'guia-fase') return mostrarFase(alvo.dataset.fase ?? '');
+  if (acao === 'guia-fase-atual') {
+    faseAberta = alvo.dataset.fase ?? '';
+    return void operarGuia(() => definirFaseAtual(projeto!, faseAberta), 'Fase atual da obra atualizada');
+  }
+  if (acao === 'guia-ampliar') {
+    alvo.classList.toggle('ampliado');
+    return;
+  }
   if (acao === 'corrigir-valor') {
     // volta ao formulário normal (sem o aviso), com o que já foi digitado, e leva ao campo do valor
     const form = document.querySelector<HTMLFormElement>('#form-novo');
@@ -827,6 +866,10 @@ raiz.addEventListener('change', (ev) => {
   const el = ev.target as HTMLInputElement;
   if (el.id === 'arquivo') return void lerArquivo(el);
   if (el.id === 'arquivo-backup') return void lerBackup(el);
+  if (el.dataset.guia) {
+    const id = el.dataset.guia;
+    return void operarGuia(() => marcarItemGuia(projeto!, id, el.checked, hoje()));
+  }
   if (el.dataset.check) {
     const [n, i] = el.dataset.check.split(':').map(Number) as [number, number];
     return void operarCaixa(undefined, () => marcarItemChecklist(projeto!, n, i, el.checked), '');
@@ -897,6 +940,11 @@ raiz.addEventListener('submit', (ev) => {
   }
   if (form.id === 'form-data-prevista') {
     void operarCaixa(n, () => alterarDataPrevista(projeto!, n, String(d.get('data'))), 'Data prevista alterada');
+  }
+  if (form.dataset.guiaNota) {
+    const id = form.dataset.guiaNota;
+    void operarGuia(() => anotarItemGuia(projeto!, id, String(d.get('nota') ?? ''), hoje()), 'Nota salva');
+    return;
   }
   if (form.id === 'form-andamento') {
     const percentual = lerPercentual(String(d.get('percentual') ?? ''));

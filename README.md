@@ -199,3 +199,14 @@ Pedido do dono: itens 1 a 5 (o checklist de documentos já estava resolvido fora
 5. **Mão de obra à frente da obra:** pago da categoria "Mão de Obra" ÷ orçado supera o andamento (estimativa mais nova ou medição) em 10 pontos ou mais, com a tendência de 4 semanas.
 
 As estimativas ficam no projeto (cifradas e no backup), mas **não vão para o Excel exportado** (como o checklist da vistoria); importar uma planilha as apaga. Teste privado: `dados-privados/e2e-alertas.cjs` (19 verificações).
+
+## Guia da obra (2026-12-29)
+
+Pedido do dono (opção A): checklists de conferência para 13 fases, de fundação a entrega/habite-se. Conteúdo em `src/guia/conteudo.ts`; desenhos SVG próprios em `src/guia/desenhos.ts`; telas em `src/app/telas-guia.ts`; operações em `src/dominio/guia.ts`.
+
+- Cada item marcado grava a data; cada item aceita uma nota (até 500 letras). Os ids dos itens não devem mudar.
+- A fase atual começa na **laje** (fundação e alvenaria aparecem como "Passou"), que era a situação da obra em 29/12/2026. O dono muda em "A obra está nesta fase agora".
+- Laje treliçada com EPS: corte explicativo e "certo × errado" em escoras, isopor e malha. As outras fases têm a lista, os alertas e as perguntas; os desenhos delas ficam para um lote seguinte.
+- "Ver fotos reais no Safari" é um link para a busca de imagens; o app não faz nenhuma conexão.
+- As marcações ficam no projeto (cifradas e no backup), **não vão para o Excel** e se perdem se uma planilha for importada.
+- Teste privado: `dados-privados/e2e-guia.cjs` (10 verificações).

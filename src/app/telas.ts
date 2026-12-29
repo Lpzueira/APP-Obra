@@ -41,7 +41,7 @@ export function barraDeAbas(ativa: Aba): Bruto {
   </nav>`;
 }
 
-export function telaInicio(p: Painel, lembrete?: string, alertaSenha?: string): Bruto {
+export function telaInicio(p: Painel, lembrete?: string, alertaSenha?: string, guia?: Bruto): Bruto {
   const r = p.resumo;
   const b = p.barras;
   const avisoGasto =
@@ -67,6 +67,7 @@ export function telaInicio(p: Painel, lembrete?: string, alertaSenha?: string): 
     <p class="note">${avisoGasto}</p>
     <button class="btn sec" data-acao="saude">Ver saúde da obra</button>
   </section>
+  ${guia ?? ''}
 
   <section class="card" aria-labelledby="t-din">
     <h2 id="t-din">Dinheiro</h2>
@@ -190,6 +191,7 @@ export function telaMais(seg: InfoSeguranca, gaveta?: { total: Centavos }): Brut
   <section class="card">
     <h2>Acompanhar</h2>
     <button class="btn" data-acao="saude">Saúde da obra</button>
+    <button class="btn sec" data-acao="guia">📋 Guia da obra: o que conferir</button>
     <button class="btn sec" data-acao="entradas">Dinheiro que entrou / acertar saldo</button>
     ${gaveta ? h`<button class="btn sec" data-acao="gaveta">🧱 Etapa 2 (adiantado) · ${reais(gaveta.total)}</button>` : ''}
   </section>

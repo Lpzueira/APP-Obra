@@ -215,3 +215,41 @@ body.travado { overflow: hidden; }
 /* Alertas que abrem uma tela ao tocar */
 .alert-b { width: 100%; border: 0; text-align: left; cursor: pointer; align-items: flex-start; }
 .alert-b .seta { margin-left: auto; font-size: 20px; line-height: 1; opacity: .6; }
+
+/* Guia da obra */
+.voltar { background: none; border: 0; color: var(--obra); font-size: 16px; padding: 4px 2px; cursor: pointer; }
+.p-cinza { background: var(--track); color: var(--sub); }
+.guia-fase-nome { font-size: 18px; font-weight: 700; margin-top: 4px; }
+.guia-trilho { height: 8px; background: var(--track); border-radius: 99px; overflow: hidden; margin: 8px 0 2px; }
+.guia-trilho i { display: block; height: 100%; width: 0; background: var(--obra); border-radius: 99px; }
+.guia-lista { padding-top: 2px; padding-bottom: 2px; }
+.guia-item { width: 100%; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; cursor: pointer; color: inherit; }
+.guia-lista li:first-child .guia-item { border-top: 0; }
+.guia-item.agora { background: linear-gradient(90deg, var(--obra-l), transparent); margin: 0 -14px; padding-left: 14px; padding-right: 14px; width: calc(100% + 28px); }
+.guia-ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: var(--mini); flex: none; }
+.guia-t { flex: 1; min-width: 0; }
+.guia-t b { display: block; font-size: 16px; }
+.guia-t span { font-size: 13px; color: var(--sub); }
+.guia-itens { list-style: none; }
+.guia-itens .chk { padding: 10px 0; border-top: 1px solid var(--line); }
+.guia-itens .chk:first-child { border-top: 0; }
+.chk-l { display: flex; gap: 10px; font-size: 15px; line-height: 1.35; cursor: pointer; }
+.chk-l input { width: 22px; height: 22px; accent-color: var(--obra); flex: none; margin-top: 1px; }
+.chk-l small { display: block; color: var(--sub); font-size: 13px; margin-top: 2px; }
+.chk-l .feito { display: block; color: var(--ok); font-size: 12px; font-weight: 700; margin-top: 3px; }
+.guia-nota { margin: 6px 0 0 32px; font-size: 13px; background: var(--mini); border-radius: 8px; padding: 5px 8px; }
+.guia-det { margin: 4px 0 0 32px; }
+.guia-det summary { color: var(--obra); font-size: 13px; font-weight: 600; cursor: pointer; }
+.ce { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.ce > div { border-radius: 12px; padding: 6px 6px 8px; text-align: center; font-size: 13px; font-weight: 700; }
+.ce svg { display: block; width: 100%; height: auto; margin: 4px 0; }
+.ce p { font-weight: 400; font-size: 12px; margin-top: 2px; }
+.ce-c { background: var(--ok-l); color: var(--ok); }
+.ce-e { background: var(--bad-l); color: var(--bad); }
+.guia-desenho { display: block; width: 100%; background: #fff; color: #111827; border: 0; border-radius: 12px; padding: 6px; overflow-x: auto; cursor: zoom-in; }
+.guia-desenho svg { display: block; width: 100%; height: auto; }
+.guia-desenho.ampliado { cursor: zoom-out; }
+.guia-desenho.ampliado svg { width: 200%; }
+.guia-pts { padding-left: 18px; font-size: 14px; line-height: 1.5; }
+.guia-pts li { margin: 3px 0; }
+a.btn { text-decoration: none; box-sizing: border-box; }

@@ -163,6 +163,8 @@ export interface Projeto {
    * em fração acumulada da obra (0,28 = 28%). Servem para prever se a próxima medição bate a meta.
    */
   andamentoEstimado?: AndamentoEstimado[];
+  /** Guia da obra: fase atual e itens conferidos (só no app; não vai para o Excel). */
+  guia?: EstadoGuia;
 }
 
 export interface AndamentoEstimado {
@@ -200,4 +202,17 @@ export interface Titulo {
   /** TAO dada como paga porque a CAIXA a desconta no mesmo dia da liberação (sem registro manual). */
   descontadaNaLiberacao?: boolean;
   estimado: boolean;
+}
+
+/** Marcação de um item do Guia da obra. */
+export interface RegistroItemGuia {
+  /** Dia em que o item foi conferido (sem data = não conferido). */
+  feito?: DataISO;
+  nota?: string;
+  notaEm?: DataISO;
+}
+
+export interface EstadoGuia {
+  faseAtual?: string;
+  itens?: Record<string, RegistroItemGuia>;
 }
