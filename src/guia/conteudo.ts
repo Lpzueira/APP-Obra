@@ -47,6 +47,7 @@ export const FASES: FaseGuia[] = [
     icone: '⛏️',
     como:
       'A fundação leva o peso da casa até o solo. Em casas é comum usar estacas ou sapatas ligadas por vigas baldrame, ou um radier (uma laje de concreto no chão). O tipo depende da sondagem do terreno e do projeto.',
+    desenho: 'fundacao-corte',
     busca: 'fundação casa sapata viga baldrame',
     grupos: [
       {
@@ -97,6 +98,7 @@ export const FASES: FaseGuia[] = [
     icone: '🧱',
     como:
       'Pilares e vigas de concreto armado formam o esqueleto da casa, e as paredes de tijolo ou bloco fecham os espaços. Em cima das portas e janelas vão vergas, e embaixo das janelas, contravergas, para evitar trincas nos cantos.',
+    desenho: 'alvenaria-corte',
     busca: 'alvenaria tijolo verga contraverga amarração pilar',
     grupos: [
       {
@@ -211,6 +213,7 @@ export const FASES: FaseGuia[] = [
     icone: '🏠',
     como:
       'Uma estrutura de madeira ou metal, apoiada na laje ou nas paredes, recebe as ripas e as telhas. Rufos e calhas levam a água da chuva para fora sem molhar as paredes.',
+    desenho: 'telhado-corte',
     busca: 'estrutura telhado madeira telha cerâmica rufo calha',
     grupos: [
       {
@@ -253,6 +256,7 @@ export const FASES: FaseGuia[] = [
     icone: '⚡',
     como:
       'Fios, canos e esgoto passam por dentro das paredes, do piso e da laje antes do reboco. Depois de fechado, consertar é caro: por isso o teste e as fotos antes de fechar são tão importantes.',
+    desenho: 'instalacoes-corte',
     busca: 'instalação elétrica residencial conduíte quadro disjuntor DR',
     grupos: [
       {
@@ -296,6 +300,7 @@ export const FASES: FaseGuia[] = [
     icone: '💧',
     como:
       'Uma camada de manta ou produto impermeável impede que a água atravesse piso, parede ou laje. Vai em banheiros, área de serviço, varandas descobertas, lajes expostas e floreiras.',
+    desenho: 'impermeabilizacao-corte',
     busca: 'impermeabilização banheiro manta teste lâmina d\'água',
     grupos: [
       {
@@ -333,6 +338,7 @@ export const FASES: FaseGuia[] = [
     icone: '🪣',
     como:
       'O chapisco prende a argamassa na parede, e o reboco deixa a superfície reta, pronta para massa e pintura. Mestras e taliscas servem de guia para a espessura e o prumo.',
+    desenho: 'reboco-corte',
     busca: 'reboco parede chapisco taliscas mestras',
     grupos: [
       {
@@ -369,6 +375,7 @@ export const FASES: FaseGuia[] = [
     icone: '📏',
     como:
       'O contrapiso é a camada de argamassa que nivela o chão antes do piso. Nas áreas molhadas, ele já faz o caimento da água para o ralo.',
+    desenho: 'contrapiso-corte',
     busca: 'contrapiso nivelado caimento ralo taliscas',
     grupos: [
       {
@@ -393,6 +400,7 @@ export const FASES: FaseGuia[] = [
     icone: '🔲',
     como:
       'Pisos e azulejos são colados com argamassa colante sobre o contrapiso ou o reboco. As juntas e o rejunte absorvem pequenos movimentos e vedam a água.',
+    desenho: 'revestimentos-corte',
     busca: 'assentamento porcelanato dupla colagem juntas',
     grupos: [
       {
@@ -419,6 +427,7 @@ export const FASES: FaseGuia[] = [
     nome: 'Portas e janelas',
     icone: '🚪',
     como: 'Batentes, portas e janelas são instalados nos vãos já rebocados. A vedação em volta das janelas impede que a chuva entre pela parede.',
+    desenho: 'esquadrias-corte',
     busca: 'instalação janela alumínio vedação peitoril pingadeira',
     grupos: [
       {
@@ -443,6 +452,7 @@ export const FASES: FaseGuia[] = [
     nome: 'Louças e metais',
     icone: '🚿',
     como: 'Vasos, pias, torneiras, registros e chuveiros são instalados no fim da obra. O teste com água corrente mostra vazamentos antes de você mudar.',
+    desenho: 'loucas-corte',
     busca: 'instalação vaso sanitário anel vedação sifão',
     grupos: [
       {
@@ -466,6 +476,7 @@ export const FASES: FaseGuia[] = [
     nome: 'Pintura',
     icone: '🎨',
     como: 'Com o reboco seco, vem o selador, a massa (nas paredes internas) e as demãos de tinta. A luz de lado mostra os defeitos.',
+    desenho: 'pintura-corte',
     busca: 'pintura parede selador massa corrida demãos',
     grupos: [
       {
@@ -490,6 +501,7 @@ export const FASES: FaseGuia[] = [
     nome: 'Entrega e habite-se',
     icone: '🔑',
     como: 'Antes de receber a casa, faça uma vistoria cômodo a cômodo com o construtor e anote as pendências com prazo. Depois vêm o habite-se, a averbação e a vistoria final da CAIXA.',
+    desenho: 'entrega-corte',
     busca: 'vistoria de entrega casa nova checklist',
     grupos: [
       {

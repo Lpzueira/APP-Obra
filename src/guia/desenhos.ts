@@ -3,6 +3,8 @@
  * Só atributos de apresentação: a página não aceita estilos embutidos.
  */
 
+import { DESENHOS_FASES } from './desenhos-fases';
+
 const FONTE = 'font-family="-apple-system,Segoe UI,Roboto,sans-serif"';
 
 const LAJE_CORTE = `<svg class="guia-svg" viewBox="0 0 360 290" ${FONTE} font-size="11" role="img" aria-label="Corte da laje treliçada: capa de concreto, malha de ferro sobre espaçadores, isopor entre vigotas com treliça, guia de madeira, escoras e tábuas sob as escoras">
@@ -47,4 +49,5 @@ export const DESENHOS: Record<string, string> = {
   'malha-errado': MALHA_ERRADO,
   'eps-certo': EPS_CERTO,
   'eps-errado': EPS_ERRADO,
+  ...Object.fromEntries(Object.entries(DESENHOS_FASES).map(([fase, svg]) => [`${fase}-corte`, svg])),
 };

@@ -218,3 +218,4 @@ Pedido do dono (opção A): checklists de conferência para 13 fases, de fundaç
 - O aviso de **valor fora do padrão** vale também ao editar um gasto (pergunta antes de salvar e mantém o que foi digitado).
 - No guia, o "certo × errado" aberto continua aberto depois de marcar outro item.
 - Testes privados: `e2e-guia.cjs` (16 verificações) e `auditoria.test.ts` (todas as telas em 7 datas, com dados antigos e com o guia todo marcado). O `e2e-etapa4.cjs` agora usa data fixa.
+- **Desenhos das 13 fases do guia (2026-12-29):** `src/guia/desenhos-fases.ts` (cortes explicativos, fora de escala, sem estilo embutido). Os rótulos têm contorno branco (`estilo.css`) para ler por cima das cores. Teste privado: `e2e-desenhos.cjs`.

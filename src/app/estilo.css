@@ -253,3 +253,5 @@ body.travado { overflow: hidden; }
 .guia-pts { padding-left: 18px; font-size: 14px; line-height: 1.5; }
 .guia-pts li { margin: 3px 0; }
 a.btn { text-decoration: none; box-sizing: border-box; }
+/* rótulos dos desenhos legíveis por cima das cores */
+.guia-desenho .guia-svg text:not(.sem-halo) { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }

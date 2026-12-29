@@ -93,3 +93,17 @@ describe('reimportar a planilha', () => {
     expect(preservarDadosDoApp(novo, undefined)).toBe(novo);
   });
 });
+
+describe('desenhos das fases', () => {
+  it('todas as 13 fases têm desenho, sem estilo embutido nem script', async () => {
+    const { FASES } = await import('../src/guia/conteudo');
+    const { DESENHOS } = await import('../src/guia/desenhos');
+    for (const f of FASES) {
+      const svg = DESENHOS[f.desenho ?? ''];
+      expect(svg, f.id).toBeDefined();
+      expect(svg).toMatch(/^<svg class="guia-svg"/);
+      expect(svg).toMatch(/aria-label="[^"]{20,}"/);
+      expect(svg).not.toMatch(/style=|<script|on[a-z]+=|href=|undefined|NaN/);
+    }
+  });
+});
