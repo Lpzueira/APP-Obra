@@ -76,21 +76,23 @@ const ALVENARIA = svg(
 
 // ------------------------------------------------------------------ telhado
 const TELHADO = svg(
-  'Corte do telhado: laje, estrutura de madeira com terça, caibros e ripas, telhas, rufo junto à parede e calha no beiral',
+  'Corte do telhado metálico: laje, apoio chumbado, viga metálica, terças metálicas, telha sanduíche com isolante no meio presa com parafusos de vedação, rufo junto à parede e calha no beiral',
   275,
   `<rect x="20" y="200" width="300" height="14" fill="${C.concreto}"/>
   ${tijolos(20, 214, 300, 36)}
   <rect x="300" y="60" width="24" height="154" fill="${C.concreto}"/>
-  <rect x="150" y="120" width="10" height="80" fill="${C.madeira}"/><rect x="146" y="114" width="18" height="8" fill="#78350f"/>
-  <path d="M30 192 L296 82" stroke="${C.madeira}" stroke-width="7"/>
-  ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<rect x="${44 + i * 28}" y="${178 - i * 11.6}" width="6" height="6" fill="#78350f" transform="rotate(-22.5 ${47 + i * 28} ${181 - i * 11.6})"/>`).join('')}
-  <path d="M10 194 ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(() => `q7 -9 14 -6 q7 3 14 -6`).join(' ')}" stroke="${C.telha}" stroke-width="5" fill="none" transform="translate(4 -6)"/>
+  <rect x="150" y="122" width="8" height="78" fill="${C.escuro}"/><rect x="142" y="194" width="24" height="6" fill="${C.escuro}"/>
+  <path d="M30 192 L296 82" stroke="${C.escuro}" stroke-width="7"/>
+  ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<rect x="${44 + i * 28}" y="${174 - i * 11.6}" width="7" height="9" fill="#64748b" stroke="#334155" stroke-width=".8" transform="rotate(-22.5 ${47 + i * 28} ${178 - i * 11.6})"/>`).join('')}
+  <g transform="rotate(-22.5 160 140)"><rect x="6" y="114" width="306" height="13" fill="#fde68a"/><rect x="6" y="111" width="306" height="3" fill="#b91c1c"/><rect x="6" y="127" width="306" height="2.5" fill="#9ca3af"/>
+  ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<rect x="${44 + i * 30.4}" y="105" width="2" height="9" fill="#111827"/><rect x="${41 + i * 30.4}" y="108" width="8" height="2.4" fill="#111827"/>`).join('')}</g>
   <path d="M286 72 L300 66 L300 80" stroke="${C.escuro}" stroke-width="3" fill="none"/>
   <path d="M6 196 v10 h16 v-10" stroke="${C.escuro}" stroke-width="2.5" fill="#e2e8f0"/>
   <path d="M60 160 a40 40 0 0 1 10 -22" stroke="currentColor" stroke-width=".8" fill="none"/>`,
-  l(120, 50, 140, 126) + l(236, 136, 242, 104) + l(204, 164, 212, 116) + l(318, 44, 300, 70) + l(26, 226, 14, 206) + l(176, 236, 157, 200),
-  r(70, 38, 'Telhas', 'presas como pede o fabricante') + r(226, 148, 'Caibro') + r(176, 176, 'Ripas', 'no espaço da telha') +
-  r(356, 40, 'Rufo', '', 'end') + r(28, 236, 'Calha', 'com caimento') + r(180, 246, 'Terça e apoio') + r(4, 112, 'Inclinação mínima', 'do fabricante da telha'),
+  l(120, 50, 132, 112) + l(238, 140, 244, 106) + l(196, 168, 212, 112) + l(318, 44, 300, 70) + l(26, 226, 14, 206) + l(176, 236, 156, 198) + l(250, 58, 236, 80),
+  r(56, 38, 'Telha sanduíche', 'chapa + isolante + chapa') + r(226, 152, 'Viga metálica') + r(170, 178, 'Terças metálicas') +
+  r(356, 40, 'Rufo', '', 'end') + r(28, 236, 'Calha', 'com caimento') + r(180, 246, 'Apoio chumbado') + r(4, 112, 'Inclinação mínima', 'do fabricante da telha') +
+  r(214, 28, 'Parafuso com', 'arruela de vedação').replace('x="214" y="28"', 'x="214" y="42"').replace('x="214" y="40"', 'x="214" y="54"'),
 );
 
 // ------------------------------------------------------------------ elétrica e hidráulica

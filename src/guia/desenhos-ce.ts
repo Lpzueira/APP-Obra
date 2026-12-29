@@ -143,11 +143,21 @@ const PIN_LUZ_ERRADO = svg('Com a lanterna de lado, aparecem ondas e manchas na 
   <g fill="#a8a29e" opacity=".55"><path d="M20 20 q20 8 40 0 q20 -8 40 0 v4 q-20 -8 -40 0 q-20 8 -40 0 Z"/><path d="M20 44 q20 8 40 0 q20 -8 40 0 v4 q-20 -8 -40 0 q-20 8 -40 0 Z"/><ellipse cx="44" cy="66" rx="12" ry="5"/></g>
   <path d="M140 70 L110 10 L110 80 Z" fill="#fde68a" opacity=".6"/><rect x="132" y="66" width="14" height="10" rx="2" fill="${C.escuro}"/>`);
 
+const chapa = `<rect x="5" y="40" width="140" height="14" fill="#fde68a"/><rect x="5" y="54" width="140" height="3" fill="#9ca3af"/>`;
+const TEL_PARAFUSO_CERTO = svg('Parafuso reto, com a arruela de vedação encostada e a chapa da telha lisa',
+  `${chapa}<rect x="5" y="36" width="140" height="4" fill="#b91c1c"/>
+  <rect x="73" y="22" width="4" height="40" fill="#111827"/><rect x="66" y="18" width="18" height="6" fill="#475569"/><rect x="64" y="31" width="22" height="5" rx="2" fill="#111827"/>`);
+const TEL_PARAFUSO_ERRADO = svg('Parafuso torto e apertado demais: a chapa amassa e a água entra',
+  `${chapa}<path d="M5 36 H55 Q75 48 95 36 H145 V40 H95 Q75 52 55 40 H5 Z" fill="#b91c1c"/>
+  <g transform="rotate(18 75 40)"><rect x="73" y="18" width="4" height="44" fill="#111827"/><rect x="66" y="14" width="18" height="6" fill="#475569"/></g>
+  ${gota(70, 50)}${gota(82, 58)}`);
+
 export const DESENHOS_CE: Record<string, string> = {
   'fun-ferro-certo': FUN_FERRO_CERTO, 'fun-ferro-errado': FUN_FERRO_ERRADO,
   'fun-imper-certo': FUN_IMPER_CERTO, 'fun-imper-errado': FUN_IMPER_ERRADO,
   'alv-juntas-certo': ALV_JUNTAS_CERTO, 'alv-juntas-errado': ALV_JUNTAS_ERRADO,
   'alv-verga-certo': ALV_VERGA_CERTO, 'alv-verga-errado': ALV_VERGA_ERRADO,
+  'tel-parafuso-certo': TEL_PARAFUSO_CERTO, 'tel-parafuso-errado': TEL_PARAFUSO_ERRADO,
   'tel-calha-certo': TEL_CALHA_CERTO, 'tel-calha-errado': TEL_CALHA_ERRADO,
   'ins-caimento-certo': INS_CAIMENTO_CERTO, 'ins-caimento-errado': INS_CAIMENTO_ERRADO,
   'ins-terra-certo': INS_TERRA_CERTO, 'ins-terra-errado': INS_TERRA_ERRADO,

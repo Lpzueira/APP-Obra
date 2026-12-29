@@ -220,3 +220,4 @@ Pedido do dono (opção A): checklists de conferência para 13 fases, de fundaç
 - Testes privados: `e2e-guia.cjs` (16 verificações) e `auditoria.test.ts` (todas as telas em 7 datas, com dados antigos e com o guia todo marcado). O `e2e-etapa4.cjs` agora usa data fixa.
 - **Desenhos das 13 fases do guia (2026-12-29):** `src/guia/desenhos-fases.ts` (cortes explicativos, fora de escala, sem estilo embutido). Os rótulos têm contorno branco (`estilo.css`) para ler por cima das cores. Teste privado: `e2e-desenhos.cjs`.
 - **Certo × errado em todas as fases (2026-12-29):** 16 itens novos, desenhos em `src/guia/desenhos-ce.ts` (setas desenhadas, sem marcadores, para aparecerem dentro de `<details>`).
+- **Telhado metálico com telha sanduíche (2026-12-29):** a fase Telhado foi reescrita para a obra real (ids antigos mantidos; novos: tel-soldas, tel-parafusos, tel-sobreposicao, tel-limalha).
