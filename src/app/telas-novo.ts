@@ -54,6 +54,11 @@ export function textoParcelas(total: number, n: number): string {
   return ultima === v[0] ? `${n}x de ${reais(v[0]!)}` : `${n}x de ${reais(v[0]!)} (última ${reais(ultima)})`;
 }
 
+/** Texto do aviso de valor fora do padrão (novo gasto e edição). */
+export function textoForaDoPadrao(f: ValorForaDoPadrao): string {
+  return `Esse valor está bem acima do normal. ${reais(f.valor)} em ${f.categoria} é cerca de ${f.vezes} vezes o valor comum dessa categoria (${reais(f.comum)}). O maior gasto até hoje foi ${reais(f.maior)}. Pode ter sido um zero a mais. Confere?`;
+}
+
 export function telaNovo(
   p: Projeto,
   r: RascunhoGasto,

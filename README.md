@@ -210,3 +210,11 @@ Pedido do dono (opção A): checklists de conferência para 13 fases, de fundaç
 - "Ver fotos reais no Safari" é um link para a busca de imagens; o app não faz nenhuma conexão.
 - As marcações ficam no projeto (cifradas e no backup), **não vão para o Excel** e se perdem se uma planilha for importada.
 - Teste privado: `dados-privados/e2e-guia.cjs` (10 verificações).
+
+## Auditoria e correções (2026-12-29)
+
+- **Reimportar a planilha** mantém o que só existe no app: Guia da obra, andamento estimado e checklist da vistoria (`src/dominio/preservar.ts`). Gastos, entradas e CAIXA continuam vindo da planilha.
+- O app pede ao iPhone **armazenamento permanente** (`navigator.storage.persist()`), para diminuir o risco de o sistema apagar os dados.
+- O aviso de **valor fora do padrão** vale também ao editar um gasto (pergunta antes de salvar e mantém o que foi digitado).
+- No guia, o "certo × errado" aberto continua aberto depois de marcar outro item.
+- Testes privados: `e2e-guia.cjs` (16 verificações) e `auditoria.test.ts` (todas as telas em 7 datas, com dados antigos e com o guia todo marcado). O `e2e-etapa4.cjs` agora usa data fixa.

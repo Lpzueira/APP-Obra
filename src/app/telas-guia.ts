@@ -100,12 +100,12 @@ function itemGuia(p: Projeto, item: ItemGuia): Bruto {
     ${r.nota ? h`<p class="guia-nota">Nota ${r.notaEm ? dataCurta(r.notaEm) : ''}: ${r.nota}</p>` : ''}
     ${
       ce && DESENHOS[ce.certo] && DESENHOS[ce.errado]
-        ? h`<details class="guia-det"><summary>ver certo × errado</summary>
+        ? h`<details class="guia-det" data-det="${item.id}:ce"><summary>ver certo × errado</summary>
         <div class="ce"><div class="ce-c">✅ Certo${bruto(DESENHOS[ce.certo]!)}<p>${ce.legendaCerto}</p></div>
         <div class="ce-e">❌ Errado${bruto(DESENHOS[ce.errado]!)}<p>${ce.legendaErrado}</p></div></div></details>`
         : ''
     }
-    <details class="guia-det"><summary>${r.nota ? 'editar nota' : '+ nota'}</summary>
+    <details class="guia-det" data-det="${item.id}:nota"><summary>${r.nota ? 'editar nota' : '+ nota'}</summary>
       <form class="linha-add" data-guia-nota="${item.id}" autocomplete="off">
         <input name="nota" maxlength="500" value="${r.nota ?? ''}" placeholder="Ex.: engenheiro conferiu" aria-label="Nota sobre: ${item.texto}"><button class="btn-mini" type="submit">Salvar</button>
       </form></details>

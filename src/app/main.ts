@@ -38,6 +38,7 @@ import {
   anotarItemGuia,
   definirFaseAtual,
   marcarItemGuia,
+  preservarDadosDoApp,
   titulosDoProjeto,
   type DataISO,
   type NovoLancamento,
@@ -66,7 +67,7 @@ import { barraDeAbas, telaBoasVindas, telaCarregando, telaInicio, telaMais, tela
 import { blocoContas, painelConta, telaContas, type FiltroContas } from './telas-contas';
 import { telaEditarEntrada, telaEditarGasto, telaEntradas, telaGaveta, telaSaude } from './telas-etapa8';
 import { cartaoGuia, resumoGuia, telaFase, telaGuia } from './telas-guia';
-import { rascunhoInicial, telaNovo, textoParcelas, type RascunhoGasto } from './telas-novo';
+import { rascunhoInicial, telaNovo, textoForaDoPadrao, textoParcelas, type RascunhoGasto } from './telas-novo';
 
 const raiz = document.getElementById('app')!;
 let projeto: Projeto | undefined;
@@ -341,10 +342,10 @@ async function confirmarImportacao(): Promise<void> {
   if (!importacao) return;
   const { planilha, resultado, desmarcados } = importacao;
   const final = desmarcados.size ? importarPlanilha211(planilha, { naoAgrupar: [...desmarcados] }) : resultado;
-  if (projeto && !confirm('Isto vai substituir todos os dados que estão no app. Continuar?')) return;
+  if (projeto && !confirm('Isto vai substituir os gastos, entradas e dados da CAIXA pelos da planilha. O Guia da obra, o andamento da obra e o checklist da vistoria continuam. Continuar?')) return;
   mostrar(telaCarregando('Guardando no iPhone…'));
   const primeiraVez = !projeto;
-  if (await gravar(final.projeto)) {
+  if (await gravar(preservarDadosDoApp(final.projeto, projeto))) {
     importacao = undefined;
     if (primeiraVez && !sessao.protegido()) mostrar(telaCriarSenha());
     else irPara('inicio');
@@ -424,8 +425,13 @@ async function operarGuia(f: () => Projeto, mensagem = ''): Promise<void> {
     if (e instanceof ErroOperacao) return alert(e.message);
     throw e;
   }
+  // mantém abertos os "certo × errado" que estavam abertos (a nota salva pode fechar)
+  const abertos = Array.from(document.querySelectorAll<HTMLDetailsElement>('details[data-det][open]'))
+    .map((d) => d.dataset.det!)
+    .filter((k) => !(mensagem === 'Nota salva' && k.endsWith(':nota')));
   if (await gravar(novo)) {
     mostrarFase(faseAberta, true);
+    for (const k of abertos) document.querySelector<HTMLDetailsElement>(`details[data-det="${CSS.escape(k)}"]`)?.setAttribute('open', '');
     if (mensagem) aviso(mensagem);
   }
 }
@@ -539,6 +545,13 @@ async function salvarEdicaoGasto(form: HTMLFormElement): Promise<void> {
   } catch (e) {
     if (e instanceof ErroOperacao) return abrirEdicaoGasto(id, numero, e.message);
     throw e;
+  }
+  const antes = projeto!.lancamentos.find((l) => l.id === id);
+  const depois = novo.lancamentos.find((l) => l.id === id);
+  const total = (l?: { parcelas: { valor: number }[] }) => (l ? l.parcelas.reduce((s, x) => s + x.valor, 0) : 0);
+  if (depois && (total(depois) !== total(antes) || depois.categoria !== antes?.categoria)) {
+    const fora = valorForaDoPadrao(projeto!, depois.categoria, total(depois), id);
+    if (fora && !confirm(textoForaDoPadrao(fora) + '\n\nSalvar mesmo assim?')) return;
   }
   if (await gravar(novo)) {
     mostrarContas();
@@ -995,6 +1008,9 @@ async function iniciar(): Promise<void> {
 }
 
 void iniciar();
+
+// Pede ao iPhone para tratar os dados como permanentes (não apagar para liberar espaço).
+if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
 
 // Funcionar sem internet: registra o service worker (só no app publicado, não durante o desenvolvimento).
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

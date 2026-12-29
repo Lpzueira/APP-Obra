@@ -78,3 +78,18 @@ describe('telas', () => {
     expect(telaGuia(p).html).toContain('1 de 18 conferidos');
   });
 });
+
+describe('reimportar a planilha', () => {
+  it('mantém guia, andamento e checklist da vistoria; o resto vem da planilha nova', async () => {
+    const { preservarDadosDoApp } = await import('../src/dominio');
+    let antigo = marcarItemGuia(projetoExemplo(), 'laje-nf', true, '2030-01-05');
+    antigo = { ...antigo, andamentoEstimado: [{ data: '2030-01-25', percentual: 0.5 }], caixa: { ...antigo.caixa, checklists: { '2': [{ texto: 'Ver fiação', feito: true }] } } };
+    const novo = { ...projetoExemplo(), categorias: ['Nova'] };
+    const r = preservarDadosDoApp(novo, antigo);
+    expect(r.categorias).toEqual(['Nova']);
+    expect(r.guia?.itens?.['laje-nf']?.feito).toBe('2030-01-05');
+    expect(r.andamentoEstimado).toHaveLength(1);
+    expect(r.caixa.checklists?.['2']).toHaveLength(1);
+    expect(preservarDadosDoApp(novo, undefined)).toBe(novo);
+  });
+});
