@@ -3,6 +3,7 @@
  * Só atributos de apresentação: a página não aceita estilos embutidos.
  */
 
+import { DESENHOS_CE } from './desenhos-ce';
 import { DESENHOS_FASES } from './desenhos-fases';
 
 const FONTE = 'font-family="-apple-system,Segoe UI,Roboto,sans-serif"';
@@ -49,5 +50,6 @@ export const DESENHOS: Record<string, string> = {
   'malha-errado': MALHA_ERRADO,
   'eps-certo': EPS_CERTO,
   'eps-errado': EPS_ERRADO,
+  ...DESENHOS_CE,
   ...Object.fromEntries(Object.entries(DESENHOS_FASES).map(([fase, svg]) => [`${fase}-corte`, svg])),
 };

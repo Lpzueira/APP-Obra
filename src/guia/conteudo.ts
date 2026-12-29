@@ -57,7 +57,11 @@ export const FASES: FaseGuia[] = [
           { id: 'fun-projeto', texto: 'Existe projeto de fundação (e sondagem do terreno, se o engenheiro pediu)' },
           { id: 'fun-cavas', texto: 'Valas e buracos na profundidade e no tamanho do projeto, com fundo firme e limpo', dica: 'Sem lama, entulho ou terra solta no fundo.' },
           { id: 'fun-lastro', texto: 'Camada de concreto magro (lastro) no fundo antes da ferragem' },
-          { id: 'fun-ferragem', texto: 'Ferragem igual ao projeto, afastada da terra e da forma por espaçadores' },
+          {
+            id: 'fun-ferragem',
+            texto: 'Ferragem igual ao projeto, afastada da terra e da forma por espaçadores',
+            certoErrado: { certo: 'fun-ferro-certo', errado: 'fun-ferro-errado', legendaCerto: 'Ferro afastado da terra por espaçadores', legendaErrado: 'Ferro encostado na terra: enferruja' },
+          },
           { id: 'fun-formas', texto: 'Formas firmes, alinhadas e no nível' },
           { id: 'fun-esperas', texto: 'Ferros de espera dos pilares no lugar certo do projeto' },
           { id: 'fun-tubos', texto: 'Passagens de esgoto e água pela fundação já previstas' },
@@ -73,7 +77,12 @@ export const FASES: FaseGuia[] = [
       {
         titulo: 'Depois',
         itens: [
-          { id: 'fun-imper', texto: 'Viga baldrame impermeabilizada antes de subir as paredes', dica: 'Evita a umidade que sobe do chão e mancha a parede por anos.' },
+          {
+            id: 'fun-imper',
+            texto: 'Viga baldrame impermeabilizada antes de subir as paredes',
+            dica: 'Evita a umidade que sobe do chão e mancha a parede por anos.',
+            certoErrado: { certo: 'fun-imper-certo', errado: 'fun-imper-errado', legendaCerto: 'Manta no topo e nas laterais: parede seca', legendaErrado: 'Sem manta: a umidade sobe e mancha' },
+          },
           { id: 'fun-cura', texto: 'Concreto molhado nos primeiros dias (cura)' },
           { id: 'fun-aterro', texto: 'Aterro interno compactado em camadas, não jogado de uma vez' },
           { id: 'fun-nivel', texto: 'Topo do baldrame no nível do projeto' },
@@ -106,9 +115,18 @@ export const FASES: FaseGuia[] = [
         itens: [
           { id: 'alv-marcacao', texto: 'Primeira fiada nivelada e na posição do projeto' },
           { id: 'alv-prumo', texto: 'Paredes no prumo e alinhadas', dica: 'Confira com prumo de pedreiro ou nível em vários pontos.' },
-          { id: 'alv-juntas', texto: 'Juntas de argamassa cheias, com cerca de 1 cm, e tijolos desencontrados (amarrados)' },
+          {
+            id: 'alv-juntas',
+            texto: 'Juntas de argamassa cheias, com cerca de 1 cm, e tijolos desencontrados (amarrados)',
+            certoErrado: { certo: 'alv-juntas-certo', errado: 'alv-juntas-errado', legendaCerto: 'Tijolos desencontrados (amarrados)', legendaErrado: 'Juntas alinhadas: a parede racha fácil' },
+          },
           { id: 'alv-pilar', texto: 'Parede presa ao pilar com ferro ou tela a cada algumas fiadas' },
-          { id: 'alv-vergas', texto: 'Vergas sobre portas e janelas e contravergas sob janelas', dica: 'Devem passar das laterais da abertura, em geral cerca de 30 cm para cada lado.' },
+          {
+            id: 'alv-vergas',
+            texto: 'Vergas sobre portas e janelas e contravergas sob janelas',
+            dica: 'Devem passar das laterais da abertura, em geral cerca de 30 cm para cada lado.',
+            certoErrado: { certo: 'alv-verga-certo', errado: 'alv-verga-errado', legendaCerto: 'Verga e contraverga passando dos lados', legendaErrado: 'Sem verga: trinca no canto da janela' },
+          },
           { id: 'alv-vaos', texto: 'Vãos de portas e janelas nas medidas do projeto' },
           { id: 'alv-tijolo', texto: 'Tijolos ou blocos de boa qualidade, sem quebrados e com medidas iguais' },
           { id: 'alv-encunhamento', texto: 'Aperto da parede contra a viga de cima (encunhamento) feito só depois, no prazo do engenheiro' },
@@ -232,7 +250,11 @@ export const FASES: FaseGuia[] = [
           { id: 'tel-telhas', texto: 'Telhas sem trincas, bem encaixadas e presas como pede o fabricante' },
           { id: 'tel-cumeeira', texto: 'Cumeeira e espigões bem fixados' },
           { id: 'tel-rufos', texto: 'Rufos onde o telhado encontra paredes' },
-          { id: 'tel-calhas', texto: 'Calhas com caimento até a descida, sem água parada' },
+          {
+            id: 'tel-calhas',
+            texto: 'Calhas com caimento até a descida, sem água parada',
+            certoErrado: { certo: 'tel-calha-certo', errado: 'tel-calha-errado', legendaCerto: 'Calha inclinada até a descida', legendaErrado: 'Calha com barriga: água parada' },
+          },
           { id: 'tel-manta', texto: 'Manta sob as telhas, se estiver prevista' },
           { id: 'tel-teste', texto: 'Teste com mangueira ou depois de uma chuva forte, sem goteiras' },
         ],
@@ -266,7 +288,11 @@ export const FASES: FaseGuia[] = [
           { id: 'ins-quadro', texto: 'Quadro com um disjuntor por circuito, DR e protetor contra surtos (DPS)', dica: 'O DR protege contra choque e é exigido em banheiro, cozinha e área de serviço.' },
           { id: 'ins-circuitos', texto: 'Circuitos separados para chuveiro, ar-condicionado e cozinha' },
           { id: 'ins-bitola', texto: 'Fios na espessura (bitola) do projeto, principalmente do chuveiro' },
-          { id: 'ins-terra', texto: 'Fio terra em todas as tomadas' },
+          {
+            id: 'ins-terra',
+            texto: 'Fio terra em todas as tomadas',
+            certoErrado: { certo: 'ins-terra-certo', errado: 'ins-terra-errado', legendaCerto: 'Três fios: fase, neutro e terra (verde)', legendaErrado: 'Sem o fio terra' },
+          },
           { id: 'ins-cores', texto: 'Fios separados por cor (neutro azul, terra verde ou verde e amarelo)' },
         ],
       },
@@ -275,7 +301,11 @@ export const FASES: FaseGuia[] = [
         itens: [
           { id: 'ins-quente', texto: 'Cano de água quente do material certo (nunca PVC comum)' },
           { id: 'ins-teste-agua', texto: 'Canos de água testados sob pressão antes de fechar a parede, sem vazamento' },
-          { id: 'ins-caimento', texto: 'Esgoto com caimento constante (em geral 1% a 2%, conforme o diâmetro)' },
+          {
+            id: 'ins-caimento',
+            texto: 'Esgoto com caimento constante (em geral 1% a 2%, conforme o diâmetro)',
+            certoErrado: { certo: 'ins-caimento-certo', errado: 'ins-caimento-errado', legendaCerto: 'Cano reto, sempre descendo', legendaErrado: 'Cano com barriga: entope' },
+          },
           { id: 'ins-caixas', texto: 'Caixas de inspeção e de gordura nos lugares do projeto' },
           { id: 'ins-ralos', texto: 'Ralos sifonados e tubo de ventilação do esgoto, para não voltar cheiro' },
           { id: 'ins-fotos', texto: 'Fotos e medidas de todas as paredes antes do reboco', dica: 'Assim ninguém fura um cano ao pendurar um quadro.' },
@@ -309,7 +339,11 @@ export const FASES: FaseGuia[] = [
           { id: 'imp-base', texto: 'Superfície limpa, lisa e com cantos arredondados' },
           { id: 'imp-produto', texto: 'Produto certo para cada área, conforme projeto ou fabricante' },
           { id: 'imp-demaos', texto: 'Número de demãos do fabricante, cruzadas, respeitando o tempo de secagem' },
-          { id: 'imp-rodape', texto: 'Impermeabilização subindo pela parede (em geral uns 30 cm, e mais alto no box)' },
+          {
+            id: 'imp-rodape',
+            texto: 'Impermeabilização subindo pela parede (em geral uns 30 cm, e mais alto no box)',
+            certoErrado: { certo: 'imp-rodape-certo', errado: 'imp-rodape-errado', legendaCerto: 'Manta sobe pela parede', legendaErrado: 'Manta só no chão: infiltra na parede' },
+          },
           { id: 'imp-ralos', texto: 'Reforço em volta de ralos e canos que atravessam' },
         ],
       },
@@ -354,7 +388,11 @@ export const FASES: FaseGuia[] = [
         itens: [
           { id: 'reb-mestras', texto: 'Taliscas e mestras usadas para espessura e prumo' },
           { id: 'reb-espessura', texto: 'Espessura do reboco sem exagero (pergunte a medida ao engenheiro)' },
-          { id: 'reb-regua', texto: 'Régua de 2 m encostada na parede sem mostrar ondulações' },
+          {
+            id: 'reb-regua',
+            texto: 'Régua de 2 m encostada na parede sem mostrar ondulações',
+            certoErrado: { certo: 'reb-regua-certo', errado: 'reb-regua-errado', legendaCerto: 'Régua encosta em toda a parede', legendaErrado: 'Frestas embaixo da régua: parede ondulada' },
+          },
           { id: 'reb-quinas', texto: 'Quinas retas e cantos no esquadro' },
           { id: 'reb-oco', texto: 'Batendo com o cabo da ferramenta, sem som oco' },
           { id: 'reb-cura', texto: 'Reboco externo molhado nos primeiros dias' },
@@ -383,7 +421,12 @@ export const FASES: FaseGuia[] = [
         itens: [
           { id: 'con-base', texto: 'Base limpa e molhada antes da argamassa' },
           { id: 'con-nivel', texto: 'Nível feito com taliscas e conferido' },
-          { id: 'con-caimento', texto: 'Caimento para o ralo em banheiro, área de serviço e varanda', dica: 'Jogue um balde de água: ela deve correr toda para o ralo.' },
+          {
+            id: 'con-caimento',
+            texto: 'Caimento para o ralo em banheiro, área de serviço e varanda',
+            dica: 'Jogue um balde de água: ela deve correr toda para o ralo.',
+            certoErrado: { certo: 'con-caimento-certo', errado: 'con-caimento-errado', legendaCerto: 'A água corre toda para o ralo', legendaErrado: 'A água empoça longe do ralo' },
+          },
           { id: 'con-espessura', texto: 'Espessura do projeto' },
           { id: 'con-niveis', texto: 'Diferença de altura entre cômodos planejada já contando o piso' },
           { id: 'con-oco', texto: 'Sem som oco e sem trincas' },
@@ -408,8 +451,16 @@ export const FASES: FaseGuia[] = [
         itens: [
           { id: 'rev-lote', texto: 'Caixas do mesmo lote e tonalidade (veja o código na caixa)' },
           { id: 'rev-argamassa', texto: 'Argamassa colante certa para o lugar (interna, externa ou porcelanato)' },
-          { id: 'rev-dupla', texto: 'Dupla colagem em peças grandes: argamassa na peça e no chão' },
-          { id: 'rev-juntas', texto: 'Juntas iguais e alinhadas, com espaçadores' },
+          {
+            id: 'rev-dupla',
+            texto: 'Dupla colagem em peças grandes: argamassa na peça e no chão',
+            certoErrado: { certo: 'rev-dupla-certo', errado: 'rev-dupla-errado', legendaCerto: 'Argamassa cobrindo toda a peça', legendaErrado: 'Bolotas de argamassa: fica oco e solta' },
+          },
+          {
+            id: 'rev-juntas',
+            texto: 'Juntas iguais e alinhadas, com espaçadores',
+            certoErrado: { certo: 'rev-juntas-certo', errado: 'rev-juntas-errado', legendaCerto: 'Juntas iguais e alinhadas', legendaErrado: 'Juntas tortas e de larguras diferentes' },
+          },
           { id: 'rev-dilatacao', texto: 'Juntas de movimentação nas bordas e em áreas grandes, conforme o fabricante' },
           { id: 'rev-dente', texto: 'Sem "dente" entre as peças (passe a mão)' },
           { id: 'rev-oco', texto: 'Sem som oco ao bater de leve com o cabo de uma ferramenta' },
@@ -438,7 +489,11 @@ export const FASES: FaseGuia[] = [
           { id: 'esq-portas', texto: 'Portas abrindo e fechando sem raspar, com folga igual em volta' },
           { id: 'esq-ferragens', texto: 'Fechaduras e dobradiças firmes' },
           { id: 'esq-vedacao', texto: 'Janelas vedadas por fora, sem frestas' },
-          { id: 'esq-peitoril', texto: 'Peitoril com caimento para fora e pingadeira' },
+          {
+            id: 'esq-peitoril',
+            texto: 'Peitoril com caimento para fora e pingadeira',
+            certoErrado: { certo: 'esq-peitoril-certo', errado: 'esq-peitoril-errado', legendaCerto: 'Caimento para fora e pingadeira', legendaErrado: 'Peitoril reto: a água mancha a parede' },
+          },
           { id: 'esq-teste', texto: 'Teste com mangueira na janela fechada, sem entrar água' },
           { id: 'esq-vidros', texto: 'Vidros sem trincas e borrachas instaladas' },
         ],
@@ -458,7 +513,11 @@ export const FASES: FaseGuia[] = [
       {
         titulo: 'Conferir',
         itens: [
-          { id: 'lou-vaso', texto: 'Vaso firme, sem balançar, e descarga sem vazamento' },
+          {
+            id: 'lou-vaso',
+            texto: 'Vaso firme, sem balançar, e descarga sem vazamento',
+            certoErrado: { certo: 'lou-vaso-certo', errado: 'lou-vaso-errado', legendaCerto: 'Parafusos e anel de vedação: firme e seco', legendaErrado: 'Vaso solto e vazando no pé' },
+          },
           { id: 'lou-pias', texto: 'Pias e tanque nivelados e sifões sem vazar' },
           { id: 'lou-registros', texto: 'Registros fechando bem' },
           { id: 'lou-chuveiro', texto: 'Chuveiro com fiação e disjuntor certos (ou pressão, se for a gás)' },
@@ -489,7 +548,11 @@ export const FASES: FaseGuia[] = [
           { id: 'pin-demaos', texto: 'Número de demãos e intervalo do fabricante' },
           { id: 'pin-lata', texto: 'Tinta da marca e da linha combinadas (confira as latas)' },
           { id: 'pin-externa', texto: 'Tinta própria para área externa nas fachadas' },
-          { id: 'pin-luz', texto: 'Parede conferida com lanterna de lado, sem manchas nem ondulações' },
+          {
+            id: 'pin-luz',
+            texto: 'Parede conferida com lanterna de lado, sem manchas nem ondulações',
+            certoErrado: { certo: 'pin-luz-certo', errado: 'pin-luz-errado', legendaCerto: 'Lanterna de lado: parede uniforme', legendaErrado: 'Lanterna de lado mostra ondas e manchas' },
+          },
         ],
       },
     ],
@@ -510,7 +573,11 @@ export const FASES: FaseGuia[] = [
           { id: 'ent-tomadas', texto: 'Todas as tomadas e interruptores testados' },
           { id: 'ent-dr', texto: 'Botão de teste do DR funcionando' },
           { id: 'ent-agua', texto: 'Torneiras, chuveiros, descargas e ralos testados' },
-          { id: 'ent-caimento', texto: 'Caimentos conferidos com água nas áreas molhadas' },
+          {
+            id: 'ent-caimento',
+            texto: 'Caimentos conferidos com água nas áreas molhadas',
+            certoErrado: { certo: 'con-caimento-certo', errado: 'con-caimento-errado', legendaCerto: 'A água corre toda para o ralo', legendaErrado: 'A água empoça: peça para corrigir antes de receber' },
+          },
           { id: 'ent-esquadrias', texto: 'Portas e janelas abrindo, fechando e trancando' },
           { id: 'ent-pendencias', texto: 'Lista de pendências entregue ao construtor, com prazo' },
         ],

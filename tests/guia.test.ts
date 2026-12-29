@@ -107,3 +107,18 @@ describe('desenhos das fases', () => {
     }
   });
 });
+
+describe('certo × errado', () => {
+  it('toda fase tem pelo menos um, e todos os desenhos existem e são seguros', async () => {
+    const { FASES, itensDaFase } = await import('../src/guia/conteudo');
+    const { DESENHOS } = await import('../src/guia/desenhos');
+    for (const f of FASES) {
+      const ces = itensDaFase(f).map((i) => i.certoErrado).filter((c) => c);
+      expect(ces.length, f.id).toBeGreaterThan(0);
+      for (const c of ces) for (const k of [c!.certo, c!.errado]) {
+        expect(DESENHOS[k], k).toMatch(/^<svg viewBox="0 0 150 \d+" role="img" aria-label="[^"]{15,}">/);
+        expect(DESENHOS[k]).not.toMatch(/style=|<script|on[a-z]+=|href=|undefined|NaN/);
+      }
+    }
+  });
+});
