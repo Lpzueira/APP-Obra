@@ -106,6 +106,17 @@ button, input, label { font: inherit; color: inherit; }
 .seg-b { flex: 1; font-size: 14px; font-weight: 600; padding: 9px 10px; border-radius: 99px; background: var(--card); border: 0; cursor: pointer; }
 .seg-b.on { background: var(--txt); color: var(--bg); }
 .busca { width: 100%; font-size: 16px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); margin-bottom: 4px; }
+.cat-filtro { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; margin: 6px 0 4px; }
+.cat-filtro span { font-size: 14px; color: var(--sub); }
+.cat-filtro select { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 16px; font-weight: 600; border: 0; background: transparent; color: var(--txt); }
+.cat-filtro:focus-within { box-shadow: 0 0 0 2px var(--obra); }
+.cat-filtro select:focus { outline: none; }
+.soma { margin-top: 10px; }
+.soma-pago { display: flex; align-items: baseline; gap: 8px; }
+.soma-pago span, .soma small { color: var(--sub); font-size: 13px; }
+.soma-pago b { font-size: 26px; font-weight: 800; color: var(--ok); }
+.soma-resto { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+.soma-resto b { color: var(--txt); }
 .contagem { font-size: 13px; color: var(--sub); margin: 6px 4px 0; }
 .day { font-size: 13px; font-weight: 700; color: var(--sub); text-transform: uppercase; margin: 14px 4px 6px; letter-spacing: .3px; }
 .day.atrasada { color: var(--bad); }
@@ -274,6 +285,9 @@ a.btn { text-decoration: none; box-sizing: border-box; }
 .casa-botoes.on { display: flex; }
 .casa-botoes .chip-b { flex: 1; }
 .casa-botoes .chip-b.ativo { background: var(--ok); color: #fff; }
+.casa-vistas { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; }
+.casa-vistas .chip-b { flex: none; white-space: nowrap; }
+.casa-vistas .chip-b.ativo { background: var(--ok); color: #fff; }
 .casa-chk { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 10px; }
 .casa-chk input { width: 20px; height: 20px; accent-color: var(--ok); }
 .casa .g { transition: transform 1.2s cubic-bezier(.2, .8, .2, 1), opacity 1s; transform-box: fill-box; }

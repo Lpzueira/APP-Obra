@@ -102,22 +102,29 @@ const ESTRELAS = bruto(
   }).join(''),
 );
 
-export function cenaDaCasa(d: DesenhoCasa, f: number, id = 'casa-svg'): Bruto {
-  const luzes = d.formas.filter((x) => x.anim === 'luz');
-  const resto = d.formas.filter((x) => x.anim !== 'luz');
+/** Peças de um lado da casa: 0 = fachada; 1 em diante = as outras vistas do arquivo. */
+function formasDaVista(d: DesenhoCasa, vista: number): FormaCasa[] {
+  return (vista > 0 && d.vistas?.[vista - 1]?.formas) || d.formas;
+}
+
+export function cenaDaCasa(d: DesenhoCasa, f: number, id = 'casa-svg', vista = 0): Bruto {
+  const formas = formasDaVista(d, vista);
+  const luzes = formas.filter((x) => x.anim === 'luz');
+  const resto = formas.filter((x) => x.anim !== 'luz');
+  const topoSombra = vista > 0 && d.vistas?.[vista - 1] ? 0 : 230; // nas vistas do alto não há céu: a noite escurece a cena toda
   return h`<svg class="${classesDaCasa(f)}" id="${id}" viewBox="0 0 1600 900" role="img" aria-label="Desenho da casa com o andamento da obra">
     ${DEFS}
     <rect width="1600" height="900" fill="url(#ceu)"/>
     <rect class="ceu-noite" width="1600" height="900" fill="url(#ceuN)"/>
     <g class="estrelas" fill="#fff">${ESTRELAS}</g>
     ${resto.map(forma)}
-    <rect class="sombra-noite" x="0" y="230" width="1600" height="670" fill="#0b1430"/>
+    <rect class="sombra-noite" x="0" y="${topoSombra}" width="1600" height="${900 - topoSombra}" fill="#0b1430"/>
     ${luzes.map(forma)}
   </svg>`;
 }
 
 /** Cartão da tela inicial. Sem desenho importado, não aparece. */
-export function cartaoCasa(p: Projeto, hoje: DataISO, verProjetado: boolean): Bruto {
+export function cartaoCasa(p: Projeto, hoje: DataISO, verProjetado: boolean, vista = 0): Bruto {
   const d = p.desenhoCasa;
   if (!d) return h``;
   const passos = passosDaCasa(p, hoje);
@@ -128,7 +135,7 @@ export function cartaoCasa(p: Projeto, hoje: DataISO, verProjetado: boolean): Br
     <h2 id="t-casa">🏡 Sua casa</h2>
     <p class="sub" id="casa-quando">${p0.quando}</p>
     <div class="palco-casa" id="casa-palco">
-      ${cenaDaCasa(d, p0.f)}
+      <div id="casa-cena">${cenaDaCasa(d, p0.f, 'casa-svg', vista)}</div>
       ${
         d.foto
           ? h`<img class="casa-foto" src="${d.foto}" alt="Imagem do projeto da casa pronta">
@@ -138,6 +145,13 @@ export function cartaoCasa(p: Projeto, hoje: DataISO, verProjetado: boolean): Br
           : ''
       }
     </div>
+    ${
+      d.vistas?.length
+        ? h`<div class="casa-vistas" role="group" aria-label="Lado da casa">${['Fachada', ...d.vistas.map((v) => v.nome)].map(
+            (nome, i) => h`<button class="chip-b ${i === vista ? 'ativo' : ''}" data-acao="casa-vista" data-vista="${String(i)}" aria-pressed="${i === vista}">${nome}</button>`,
+          )}</div>`
+        : ''
+    }
     <input type="range" id="casa-tempo" min="0" max="${passos.length - 1}" value="0" step="1" aria-label="Linha do tempo da obra">
     <div class="casa-marcas">${marcas.map((x) => h`<span>${x.marca}</span>`)}</div>
     <p class="casa-status" id="casa-status" aria-live="polite">${p0.texto}</p>
@@ -160,7 +174,7 @@ export function telaDesenhoCasa(p: Projeto, hoje: DataISO): Bruto {
       d
         ? h`<p class="texto">O desenho da sua casa está guardado neste iPhone. Ele aparece na tela inicial e muda conforme a fase do Guia da obra.</p>
       <div class="palco-casa">${cenaDaCasa(d, TOTAL_FASES_CASA, 'casa-svg-mini')}</div>
-      <p class="note">Conclusão prevista: ${mesAno(conclusaoPrevista(p, hoje))}. ${d.foto ? 'Tem a imagem do projeto.' : 'Sem imagem do projeto.'}</p>`
+      <p class="note">Conclusão prevista: ${mesAno(conclusaoPrevista(p, hoje))}. ${d.foto ? 'Tem a imagem do projeto.' : 'Sem imagem do projeto.'}${d.vistas?.length ? ` Lados: Fachada, ${d.vistas.map((v) => v.nome).join(', ')}.` : ''}</p>`
         : h`<p class="texto">Importe o arquivo do desenho da sua casa (termina em .json). Você só precisa fazer isso uma vez.</p>`
     }
     <div class="alert a-ok"><span class="e" aria-hidden="true">🔒</span><span>O desenho fica só neste iPhone, protegido pela senha, e vai junto no backup. Ele não é enviado para a internet.</span></div>

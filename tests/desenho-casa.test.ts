@@ -37,6 +37,34 @@ describe('conferência do arquivo do desenho', () => {
   });
 });
 
+describe('outros lados da casa', () => {
+  const fundos = [{ f: 2, anim: 'andamento' as const, el: 'polygon' as const, a: { points: '1,1 9,1 9,9', fill: '#f59e0b' } }];
+  const COM_LADOS: DesenhoCasa = { ...DESENHO, vistas: [{ nome: 'Fundos', formas: fundos }] };
+  it('aceita os lados e desenha cada um', () => {
+    const d = validarDesenhoCasa(JSON.parse(JSON.stringify(COM_LADOS)));
+    expect(d.vistas).toHaveLength(1);
+    expect(cenaDaCasa(d, 2, 'x', 1).html).toContain('points="1,1 9,1 9,9"');
+    expect(cenaDaCasa(d, 2, 'x', 0).html).not.toContain('points="1,1 9,1 9,9"');
+    expect(cenaDaCasa(d, 2, 'x', 7).html).toBe(cenaDaCasa(d, 2, 'x', 0).html);
+  });
+  it.each([
+    ['nome com código', [{ nome: '<img src=x>', formas: fundos }]],
+    ['peça proibida', [{ nome: 'Fundos', formas: [{ ...fundos[0], el: 'image' }] }]],
+    ['sem peças', [{ nome: 'Fundos', formas: [] }]],
+    ['lista vazia de dados', [null]],
+    ['não é lista', 'Fundos'],
+    ['lados demais', Array.from({ length: 7 }, () => ({ nome: 'Fundos', formas: fundos }))],
+  ])('recusa: %s', (_n, vistas) => {
+    expect(() => validarDesenhoCasa({ ...DESENHO, vistas })).toThrow(ErroDesenho);
+  });
+  it('os botões dos lados só aparecem quando o arquivo tem lados', () => {
+    expect(cartaoCasa({ ...projetoExemplo(), desenhoCasa: DESENHO }, HOJE, false).html).not.toContain('casa-vista');
+    const html = cartaoCasa({ ...projetoExemplo(), desenhoCasa: COM_LADOS }, HOJE, false, 1).html;
+    expect(html).toContain('>Fachada<');
+    expect(html).toMatch(/data-vista="1" aria-pressed="true">Fundos</);
+  });
+});
+
 describe('cena e linha do tempo', () => {
   it('marca as fases prontas e a em andamento', () => {
     expect(classesDaCasa(2)).toBe('casa ok0 ok1 and2');

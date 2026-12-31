@@ -229,3 +229,12 @@ Pedido do dono (opção A): checklists de conferência para 13 fases, de fundaç
 - O código público não tem nada da casa: `src/dominio/desenho-casa.ts` confere cada peça (só formas `rect/polygon/path/circle/line/ellipse`, atributos de medida e cor de uma lista fechada, preenchimentos só dos padrões do app, imagem só `data:image/jpeg|png|webp`) e `src/app/telas-casa.ts` pinta conforme a fase do Guia da obra.
 - Linha do tempo: da fase atual até a casa pronta, com as datas espalhadas até a última etapa da CAIXA. No fim, o desenho vira a imagem do projeto; botão "Noite" acende as luzes. O tracejado do projetado é opcional e a escolha fica lembrada.
 - Importar a planilha de novo mantém o desenho. Testes: `tests/desenho-casa.test.ts`.
+
+### Outros lados da casa
+
+- O mesmo arquivo pode trazer `vistas` (até 6): cada uma com `nome` e `formas`, conferidas com as mesmas regras da fachada. Sem `vistas`, o cartão funciona como antes.
+- O cartão mostra um botão por lado e lembra o último escolhido. A imagem do projeto só aparece na Fachada.
+
+## Soma por categoria (aba Contas)
+
+- O seletor **Categoria** filtra a lista e abre um cartão com **Já pago**, **A pagar** e **Total**. A soma não depende do filtro A pagar/Pagas/Todas e também aparece na busca.

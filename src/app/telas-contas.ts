@@ -6,6 +6,7 @@ import {
   foraDoOrcamento,
   formatarReais as reais,
   centavosParaReais,
+  type Centavos,
   type DataISO,
   type Projeto,
   type Titulo,
@@ -33,7 +34,7 @@ function normalizar(s: string): string {
 }
 
 /** Lista filtrada e ordenada (função pura, testável). */
-export function listarContas(p: Projeto, hoje: DataISO, filtro: FiltroContas, busca = ''): Titulo[] {
+export function listarContas(p: Projeto, hoje: DataISO, filtro: FiltroContas, busca = '', categoria = ''): Titulo[] {
   const termo = normalizar(busca.trim());
   const dataDe = (t: Titulo) => (statusDo(t, hoje) === 'Pago' ? t.pagamento!.data : t.vencimento) ?? '9999';
   return titulosDoProjeto(p, hoje)
@@ -42,6 +43,7 @@ export function listarContas(p: Projeto, hoje: DataISO, filtro: FiltroContas, bu
       const pago = statusDo(t, hoje) === 'Pago';
       if (filtro === 'apagar' && pago) return false;
       if (filtro === 'pagas' && !pago) return false;
+      if (categoria && t.categoria !== categoria) return false;
       if (!termo) return true;
       return normalizar(`${t.fornecedor} ${t.descricao} ${t.categoria} ${t.etapa}`).includes(termo);
     })
@@ -52,18 +54,60 @@ export function listarContas(p: Projeto, hoje: DataISO, filtro: FiltroContas, bu
     });
 }
 
-export function telaContas(p: Projeto, hoje: DataISO, filtro: FiltroContas, busca: string): Bruto {
+/** Categorias que têm alguma conta, em ordem alfabética (para o seletor). */
+export function categoriasComContas(p: Projeto, hoje: DataISO): string[] {
+  return [...new Set(listarContas(p, hoje, 'todas').map((t) => t.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+export interface SomaContas {
+  pago: Centavos;
+  qtdPagas: number;
+  aPagar: Centavos;
+  qtdAPagar: number;
+  total: Centavos;
+}
+
+/** Soma do que já foi pago e do que falta na categoria/busca (não depende do filtro A pagar/Pagas/Todas). */
+export function somarContas(p: Projeto, hoje: DataISO, busca = '', categoria = ''): SomaContas {
+  const pagas = listarContas(p, hoje, 'pagas', busca, categoria);
+  const abertas = listarContas(p, hoje, 'apagar', busca, categoria);
+  const soma = (ts: Titulo[]) => ts.reduce((s, t) => s + t.valor, 0);
+  const pago = soma(pagas);
+  const aPagar = soma(abertas);
+  return { pago, qtdPagas: pagas.length, aPagar, qtdAPagar: abertas.length, total: pago + aPagar };
+}
+
+/** Cartão com a somatória: aparece ao escolher uma categoria ou buscar. */
+function cartaoSoma(p: Projeto, hoje: DataISO, busca: string, categoria: string): Bruto {
+  const termo = busca.trim();
+  if (!categoria && !termo) return h``;
+  const s = somarContas(p, hoje, busca, categoria);
+  if (s.qtdPagas + s.qtdAPagar === 0) return h``;
+  const titulo = [categoria, termo ? `“${termo}”` : ''].filter(Boolean).join(' · ');
+  const qtd = (n: number) => `${n} conta${n === 1 ? '' : 's'}`;
+  return h`<section class="card soma" aria-label="Soma de ${titulo}">
+    <h2>${titulo}</h2>
+    <div class="soma-pago"><span>Já pago</span><b>${reais(s.pago)}</b><small>${qtd(s.qtdPagas)}</small></div>
+    <div class="soma-resto"><span>A pagar <b>${reais(s.aPagar)}</b> <small>${qtd(s.qtdAPagar)}</small></span><span>Total <b>${reais(s.total)}</b></span></div>
+  </section>`;
+}
+
+export function telaContas(p: Projeto, hoje: DataISO, filtro: FiltroContas, busca: string, categoria = ''): Bruto {
   const seg = (f: FiltroContas, rotulo: string) =>
     h`<button class="seg-b ${filtro === f ? 'on' : ''}" data-acao="filtro" data-valor="${f}" aria-pressed="${filtro === f}">${rotulo}</button>`;
   return h`<header class="title"><h1>Contas</h1></header>
   <div class="seg" role="group" aria-label="Filtro">${seg('apagar', 'A pagar')}${seg('pagas', 'Pagas')}${seg('todas', 'Todas')}</div>
   <input class="busca" id="busca" type="search" placeholder="Buscar fornecedor, descrição, categoria…" value="${busca}" aria-label="Buscar" autocomplete="off">
-  <div id="lista-contas" aria-live="polite">${blocoContas(p, hoje, filtro, busca)}</div>`;
+  <label class="cat-filtro"><span>Categoria</span><select id="categoria-contas">
+    <option value="">Todas as categorias</option>
+    ${categoriasComContas(p, hoje).map((c) => h`<option value="${c}" ${c === categoria ? bruto('selected') : ''}>${c}</option>`)}
+  </select></label>
+  <div id="lista-contas" aria-live="polite">${blocoContas(p, hoje, filtro, busca, categoria)}</div>`;
 }
 
 /** Só a lista (redesenhada a cada letra da busca sem fechar o teclado). */
-export function blocoContas(p: Projeto, hoje: DataISO, filtro: FiltroContas, busca: string): Bruto {
-  const lista = listarContas(p, hoje, filtro, busca);
+export function blocoContas(p: Projeto, hoje: DataISO, filtro: FiltroContas, busca: string, categoria = ''): Bruto {
+  const lista = listarContas(p, hoje, filtro, busca, categoria);
   const total = lista.reduce((s, t) => s + t.valor, 0);
   const grupos = new Map<string, Titulo[]>();
   for (const t of lista) {
@@ -71,10 +115,10 @@ export function blocoContas(p: Projeto, hoje: DataISO, filtro: FiltroContas, bus
     const k = statusDo(t, hoje) === 'Atrasado' ? 'Atrasadas' : rotuloDia(d, hoje);
     grupos.set(k, [...(grupos.get(k) ?? []), t]);
   }
-  return h`<p class="contagem">${lista.length} conta${lista.length === 1 ? '' : 's'} · ${reais(total)}</p>
+  return h`${cartaoSoma(p, hoje, busca, categoria)}<p class="contagem">${lista.length} conta${lista.length === 1 ? '' : 's'} · ${reais(total)}</p>
   ${
     lista.length === 0
-      ? h`<p class="note centro">${busca ? 'Nada encontrado.' : filtro === 'apagar' ? 'Nenhuma conta em aberto. 🎉' : 'Nenhuma conta.'}</p>`
+      ? h`<p class="note centro">${busca ? 'Nada encontrado.' : categoria && filtro === 'apagar' ? 'Nada a pagar nesta categoria. Toque em Pagas para ver a lista.' : filtro === 'apagar' ? 'Nenhuma conta em aberto. 🎉' : 'Nenhuma conta.'}</p>`
       : [...grupos.entries()].map(
           ([dia, ts]) => h`<h2 class="day ${dia === 'Atrasadas' ? 'atrasada' : ''}">${dia}</h2>
       <ul class="card lista">${ts.map((t) => itemConta(t, hoje))}</ul>`,

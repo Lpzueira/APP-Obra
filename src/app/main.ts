@@ -67,10 +67,10 @@ import { painelEtapa, telaCaixa } from './telas-caixa';
 import { aplicarLarguras, h, type Bruto } from './html';
 import { montarPainel } from './painel';
 import { barraDeAbas, telaBoasVindas, telaCarregando, telaInicio, telaMais, telaRelatorio, type Aba } from './telas';
-import { blocoContas, painelConta, telaContas, type FiltroContas } from './telas-contas';
+import { blocoContas, categoriasComContas, painelConta, telaContas, type FiltroContas } from './telas-contas';
 import { telaEditarEntrada, telaEditarGasto, telaEntradas, telaGaveta, telaSaude } from './telas-etapa8';
 import { cartaoGuia, resumoGuia, telaFase, telaGuia } from './telas-guia';
-import { cartaoCasa, classesDaCasa, telaDesenhoCasa } from './telas-casa';
+import { cartaoCasa, cenaDaCasa, classesDaCasa, telaDesenhoCasa } from './telas-casa';
 import { aplicarSemana, rascunhoInicial, telaNovo, textoForaDoPadrao, textoParcelas, type RascunhoGasto } from './telas-novo';
 
 const raiz = document.getElementById('app')!;
@@ -78,6 +78,7 @@ let projeto: Projeto | undefined;
 let abaAtual: Aba = 'inicio';
 let filtro: FiltroContas = 'apagar';
 let busca = '';
+let categoriaContas = '';
 let rascunho: RascunhoGasto | undefined;
 
 /** Data de hoje no fuso do aparelho, como "AAAA-MM-DD". */
@@ -127,7 +128,7 @@ function irPara(aba: Aba): void {
   if (!projeto) return mostrar(telaBoasVindas());
   fecharCamada();
   if (aba === 'inicio') {
-    mostrar(telaInicio(montarPainel(projeto, hoje()), lembreteBackup(sessao.protegido(), sessao.ultimoBackupEm()), alertaSenha, cartaoGuia(resumoGuia(projeto)), cartaoCasa(projeto, hoje(), verProjetadoCasa())), 'inicio');
+    mostrar(telaInicio(montarPainel(projeto, hoje()), lembreteBackup(sessao.protegido(), sessao.ultimoBackupEm()), alertaSenha, cartaoGuia(resumoGuia(projeto)), cartaoCasa(projeto, hoje(), verProjetadoCasa(), vistaCasa())), 'inicio');
     casaNoite = false;
     atualizarCasa();
   }
@@ -142,7 +143,8 @@ function irPara(aba: Aba): void {
 
 function mostrarContas(): void {
   const y = window.scrollY;
-  mostrar(telaContas(projeto!, hoje(), filtro, busca), 'contas');
+  if (categoriaContas && !categoriasComContas(projeto!, hoje()).includes(categoriaContas)) categoriaContas = '';
+  mostrar(telaContas(projeto!, hoje(), filtro, busca, categoriaContas), 'contas');
   window.scrollTo(0, y);
 }
 
@@ -701,6 +703,32 @@ let casaTimer: ReturnType<typeof setTimeout> | undefined;
 function verProjetadoCasa(): boolean {
   try { return localStorage.getItem(CHAVE_PROJ_CASA) === '1'; } catch { return false; }
 }
+const CHAVE_VISTA_CASA = 'obra-casa-vista';
+/** Lado da casa escolhido por último (0 = fachada). */
+function vistaCasa(): number {
+  let n = 0;
+  try { n = Number(localStorage.getItem(CHAVE_VISTA_CASA)); } catch { /* sem armazenamento: fachada */ }
+  return Number.isInteger(n) && n > 0 && n <= (projeto?.desenhoCasa?.vistas?.length ?? 0) ? n : 0;
+}
+/** Troca o lado da casa sem mexer na linha do tempo. */
+function trocarVistaCasa(n: number): void {
+  const cena = raiz.querySelector<HTMLElement>('#casa-cena');
+  if (!cena || !projeto?.desenhoCasa) return;
+  try { localStorage.setItem(CHAVE_VISTA_CASA, String(n)); } catch { /* sem espaço: só não lembra */ }
+  const f = Number(raiz.querySelectorAll<HTMLElement>('#casa-passos li')[Number(raiz.querySelector<HTMLInputElement>('#casa-tempo')!.value)]?.dataset.f);
+  cena.innerHTML = cenaDaCasa(projeto.desenhoCasa, f, 'casa-svg', n).html;
+  raiz.querySelectorAll<HTMLElement>('[data-acao="casa-vista"]').forEach((b) => {
+    const ligado = Number(b.dataset.vista) === n;
+    b.classList.toggle('ativo', ligado);
+    b.setAttribute('aria-pressed', String(ligado));
+  });
+  raiz.querySelector('#casa-palco')?.classList.remove('ver-foto');
+  atualizarCasa();
+}
+function naFachada(): boolean {
+  const b = raiz.querySelector<HTMLElement>('[data-acao="casa-vista"].ativo');
+  return !b || b.dataset.vista === '0';
+}
 function marcarBotaoCasa(ver: string, ligado = true): void {
   raiz.querySelectorAll<HTMLElement>('[data-acao="casa-ver"]').forEach((b) => {
     if (b.dataset.ver === 'noite') b.classList.toggle('ativo', casaNoite);
@@ -725,7 +753,9 @@ function atualizarCasa(): void {
   clearTimeout(casaTimer);
   palco.classList.toggle('noite', casaNoite && pronta);
   if (!pronta) { palco.classList.remove('ver-foto'); casaNoite = false; return; }
-  const temFoto = !!palco.querySelector('.casa-foto');
+  // A imagem do projeto é da fachada: nos outros lados fica só o desenho.
+  const temFoto = !!palco.querySelector('.casa-foto') && naFachada();
+  raiz.querySelector('[data-acao="casa-ver"][data-ver="foto"]')?.classList.toggle('oculto-total', !naFachada());
   if (palco.classList.contains('ver-foto')) return marcarBotaoCasa('foto');
   marcarBotaoCasa('desenho');
   if (temFoto) casaTimer = setTimeout(() => { palco.classList.add('ver-foto'); marcarBotaoCasa('foto'); }, 2600);
@@ -856,7 +886,7 @@ raiz.addEventListener('click', async (ev) => {
   }
   if (acao === 'filtro') {
     filtro = alvo.dataset.valor as FiltroContas;
-    return mostrar(telaContas(projeto!, hoje(), filtro, busca), 'contas');
+    return mostrar(telaContas(projeto!, hoje(), filtro, busca, categoriaContas), 'contas');
   }
   if (acao === 'abrir') return abrirConta(alvo.dataset.chave!);
   if (acao === 'fechar') return fecharCamada();
@@ -886,6 +916,7 @@ raiz.addEventListener('click', async (ev) => {
     const { desenhoCasa: _fora, ...semDesenho } = projeto!;
     return void gravar(semDesenho).then((ok) => { if (ok) { mostrar(telaDesenhoCasa(projeto!, hoje()), 'mais'); aviso('Desenho removido'); } });
   }
+  if (acao === 'casa-vista') return trocarVistaCasa(Number(alvo.dataset.vista));
   if (acao === 'casa-ver') return verCasa(alvo.dataset.ver ?? 'desenho');
   if (acao === 'guia-fase') return mostrarFase(alvo.dataset.fase ?? '');
   if (acao === 'guia-fase-atual') {
@@ -968,6 +999,12 @@ raiz.addEventListener('change', (ev) => {
   if (el.id === 'arquivo') return void lerArquivo(el);
   if (el.id === 'arquivo-backup') return void lerBackup(el);
   if (el.id === 'arquivo-casa') return void lerDesenhoCasa(el);
+  if (el.id === 'categoria-contas') {
+    categoriaContas = el.value;
+    const lista = document.getElementById('lista-contas');
+    if (lista) lista.innerHTML = blocoContas(projeto!, hoje(), filtro, busca, categoriaContas).html;
+    return;
+  }
   if (el.id === 'casa-proj') {
     try { localStorage.setItem(CHAVE_PROJ_CASA, el.checked ? '1' : '0'); } catch { /* sem espaço: só não lembra */ }
     return atualizarCasa();
@@ -1004,7 +1041,7 @@ raiz.addEventListener('input', (ev) => {
   if (el.id === 'busca') {
     busca = el.value;
     const lista = document.getElementById('lista-contas');
-    if (lista) lista.innerHTML = blocoContas(projeto!, hoje(), filtro, busca).html;
+    if (lista) lista.innerHTML = blocoContas(projeto!, hoje(), filtro, busca, categoriaContas).html;
     return;
   }
   if (el.form?.id === 'form-medicao') return atualizarPreviaMedicao(el.form);

@@ -14,10 +14,18 @@ export interface FormaCasa {
   a: Record<string, string | number>;
 }
 
+export interface VistaCasa {
+  nome: string;
+  formas: FormaCasa[];
+}
+
 export interface DesenhoCasa {
   tipo: 'desenho-casa';
   versao: 1;
+  /** Vista principal (fachada). */
   formas: FormaCasa[];
+  /** Outros lados da casa (fundos, laterais, de cima), opcionais. */
+  vistas?: VistaCasa[];
   /** Imagem do projeto pronta (data:image/jpeg;base64,...), opcional. */
   foto?: string;
 }
@@ -44,16 +52,13 @@ const ATRIBUTOS: Record<string, (v: string) => boolean> = {
 };
 const FOTO = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 const LIMITE_FOTO = 3 * 1024 * 1024;
-const LIMITE_FORMAS = 400;
+const LIMITE_FORMAS = 900;
+const LIMITE_VISTAS = 6;
+const NOME_VISTA = /^[\p{L}\d ]{1,20}$/u;
 
-/** Confere o arquivo importado e devolve só o que é permitido. Lança ErroDesenho se algo não bater. */
-export function validarDesenhoCasa(bruto: unknown): DesenhoCasa {
-  const o = bruto as Partial<DesenhoCasa> | null;
-  if (!o || typeof o !== 'object' || o.tipo !== 'desenho-casa' || o.versao !== 1 || !Array.isArray(o.formas)) {
-    throw new ErroDesenho('Este arquivo não é um desenho da casa do APP OBRA.');
-  }
-  if (!o.formas.length || o.formas.length > LIMITE_FORMAS) throw new ErroDesenho('O desenho está vazio ou grande demais.');
-  const formas = o.formas.map((x, i): FormaCasa => {
+function validarFormas(brutas: unknown[]): FormaCasa[] {
+  if (!brutas.length || brutas.length > LIMITE_FORMAS) throw new ErroDesenho('O desenho está vazio ou grande demais.');
+  return brutas.map((x, i): FormaCasa => {
     const fz = x as Partial<FormaCasa>;
     if (!fz || typeof fz !== 'object') throw new ErroDesenho(`Peça ${i + 1} do desenho inválida.`);
     if (!Number.isInteger(fz.f) || fz.f! < 0 || fz.f! > TOTAL_FASES_CASA) throw new ErroDesenho(`Peça ${i + 1}: fase inválida.`);
@@ -71,7 +76,22 @@ export function validarDesenhoCasa(bruto: unknown): DesenhoCasa {
     }
     return { f: fz.f!, anim: fz.anim as AnimacaoForma, el: fz.el as ElementoForma, a };
   });
-  const r: DesenhoCasa = { tipo: 'desenho-casa', versao: 1, formas };
+}
+
+/** Confere o arquivo importado e devolve só o que é permitido. Lança ErroDesenho se algo não bater. */
+export function validarDesenhoCasa(bruto: unknown): DesenhoCasa {
+  const o = bruto as Partial<DesenhoCasa> | null;
+  if (!o || typeof o !== 'object' || o.tipo !== 'desenho-casa' || o.versao !== 1 || !Array.isArray(o.formas)) {
+    throw new ErroDesenho('Este arquivo não é um desenho da casa do APP OBRA.');
+  }
+  const r: DesenhoCasa = { tipo: 'desenho-casa', versao: 1, formas: validarFormas(o.formas) };
+  if (o.vistas !== undefined) {
+    if (!Array.isArray(o.vistas) || o.vistas.length > LIMITE_VISTAS) throw new ErroDesenho('Os lados da casa no arquivo não são válidos.');
+    r.vistas = o.vistas.map((v) => {
+      if (!v || typeof v.nome !== 'string' || !NOME_VISTA.test(v.nome) || !Array.isArray(v.formas)) throw new ErroDesenho('Um dos lados da casa no arquivo não é válido.');
+      return { nome: v.nome, formas: validarFormas(v.formas) };
+    });
+  }
   if (o.foto !== undefined) {
     if (typeof o.foto !== 'string' || o.foto.length > LIMITE_FOTO || !FOTO.test(o.foto)) {
       throw new ErroDesenho('A imagem do projeto no arquivo não é válida.');
