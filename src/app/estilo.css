@@ -258,3 +258,52 @@ a.btn { text-decoration: none; box-sizing: border-box; }
 .chip-b { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 99px; background: var(--mini); color: inherit; font-weight: 600; border: 0; cursor: pointer; }
 .chip-b:focus-visible { outline: 3px solid var(--caixa); outline-offset: 2px; }
 .semana .note { margin-top: 6px; }
+
+/* ---- Sua casa: desenho da obra (só classes; a política de segurança proíbe estilos no HTML) ---- */
+.palco-casa { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; background: #dbe7f5; margin-top: 6px; }
+.palco-casa svg, .casa-foto { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.casa-foto { object-fit: cover; opacity: 0; transform: scale(1.1); transition: opacity 1.6s ease, transform 6s ease; }
+.palco-casa.ver-foto .casa-foto { opacity: 1; transform: scale(1); }
+.casa-foto-noite { opacity: 0; transition: opacity 1.4s; pointer-events: none; }
+.palco-casa.ver-foto.noite .casa-foto-noite { opacity: 1; }
+.casa-foto-noite .escuro { mix-blend-mode: multiply; opacity: .85; }
+#casa-tempo { width: 100%; accent-color: var(--ok); margin: 12px 0 2px; }
+.casa-marcas { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); }
+.casa-status { font-size: 15px; margin: 8px 0 0; min-height: 22px; }
+.casa-botoes { display: none; gap: 6px; margin-top: 10px; }
+.casa-botoes.on { display: flex; }
+.casa-botoes .chip-b { flex: 1; }
+.casa-botoes .chip-b.ativo { background: var(--ok); color: #fff; }
+.casa-chk { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 10px; }
+.casa-chk input { width: 20px; height: 20px; accent-color: var(--ok); }
+.casa .g { transition: transform 1.2s cubic-bezier(.2, .8, .2, 1), opacity 1s; transform-box: fill-box; }
+.casa .de-baixo { transform-origin: 50% 100%; }
+.casa .de-cima { transform-origin: 50% 0; }
+.casa .g.de-baixo, .casa .g.de-cima { transform: scaleY(0); }
+.casa .g.some { opacity: 0; }
+.casa .g.desce { opacity: 0; transform: translateY(-30px); }
+.casa.ok0 .f0, .casa.ok1 .f1, .casa.ok2 .f2, .casa.ok3 .f3, .casa.ok4 .f4, .casa.ok5 .f5, .casa.ok6 .f6, .casa.ok7 .f7,
+.casa.ok8 .f8, .casa.ok9 .f9, .casa.ok10 .f10, .casa.ok11 .f11, .casa.ok12 .f12, .casa.ok13 .f13 { transform: none; opacity: 1; }
+.casa.and1 .f1.de-baixo, .casa.and3 .f3.de-baixo { transform: scaleY(.5); }
+.casa.and11 .f11.de-cima { transform: scaleY(.45); }
+.casa .andamento { opacity: 0; fill: #f59e0b; }
+.casa.and0 .a0, .casa.and1 .a1, .casa.and2 .a2, .casa.and3 .a3, .casa.and4 .a4, .casa.and5 .a5, .casa.and6 .a6, .casa.and7 .a7,
+.casa.and8 .a8, .casa.and9 .a9, .casa.and10 .a10, .casa.and11 .a11, .casa.and12 .a12 { opacity: 1; animation: casa-pulsa 1.4s infinite; }
+@keyframes casa-pulsa { 50% { opacity: .35; } }
+.casa .luz { opacity: 0; transition: opacity .6s; }
+.casa.ok13 .luz { opacity: 1; }
+.casa.ok13 .luz:nth-of-type(2) { transition-delay: .3s; } .casa.ok13 .luz:nth-of-type(3) { transition-delay: .6s; }
+.casa.ok13 .luz:nth-of-type(4) { transition-delay: .9s; } .casa.ok13 .luz:nth-of-type(5) { transition-delay: 1.2s; }
+.casa .ceu-noite, .casa .estrelas, .casa .sombra-noite { opacity: 0; transition: opacity 1.5s; }
+.casa.noite .ceu-noite, .casa.noite .estrelas { opacity: 1; }
+.casa.noite .sombra-noite { opacity: .55; }
+.estrelas circle { animation: casa-pisca 2.4s infinite; }
+.estrelas circle:nth-child(2n) { animation-delay: 1.2s; } .estrelas circle:nth-child(3n) { animation-delay: .6s; }
+@keyframes casa-pisca { 50% { opacity: .2; } }
+.casa .proj { opacity: 0; transition: opacity .5s; }
+.casa.com-proj .proj { opacity: 1; }
+.casa.ok0 .pj0, .casa.ok1 .pj1, .casa.ok2 .pj2, .casa.ok3 .pj3, .casa.ok4 .pj4, .casa.ok5 .pj5, .casa.ok6 .pj6, .casa.ok7 .pj7, .casa.ok8 .pj8, .casa.ok9 .pj9, .casa.ok10 .pj10, .casa.ok11 .pj11, .casa.ok12 .pj12, .casa.ok13 .pj13, .casa.ok13 .proj { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .casa .g, .casa-foto, .casa .luz, .casa .ceu-noite, .casa .sombra-noite { transition: none; }
+  .casa .andamento, .estrelas circle { animation: none; }
+}

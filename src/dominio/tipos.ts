@@ -165,6 +165,8 @@ export interface Projeto {
   andamentoEstimado?: AndamentoEstimado[];
   /** Guia da obra: fase atual e itens conferidos (só no app; não vai para o Excel). */
   guia?: EstadoGuia;
+  /** Desenho da casa importado pelo dono (só no app e no backup; nunca no código público). */
+  desenhoCasa?: import('./desenho-casa').DesenhoCasa;
 }
 
 export interface AndamentoEstimado {

@@ -12,3 +12,4 @@ export * from './alertas';
 export * from './guia';
 export * from './preservar';
 export * from './semana';
+export * from './desenho-casa';

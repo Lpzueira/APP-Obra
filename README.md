@@ -222,3 +222,10 @@ Pedido do dono (opção A): checklists de conferência para 13 fases, de fundaç
 - **Certo × errado em todas as fases (2026-12-29):** 16 itens novos, desenhos em `src/guia/desenhos-ce.ts` (setas desenhadas, sem marcadores, para aparecerem dentro de `<details>`).
 - **Telhado metálico com telha sanduíche (2026-12-29):** a fase Telhado foi reescrita para a obra real (ids antigos mantidos; novos: tel-soldas, tel-parafusos, tel-sobreposicao, tel-limalha).
 - **Mão de obra da semana (2026-12-31):** na categoria de mão de obra, o novo gasto preenche emissão na segunda, vencimento na sexta (recua se for feriado nacional, `src/dominio/semana.ts`) e descrição "Semana dd/mm a dd/mm", com botões Esta semana / Semana passada. O campo Emissão passou a aparecer em todo gasto novo. Teste privado: `e2e-semana.cjs`.
+
+## Desenho da casa (cartão "Sua casa")
+
+- O dono importa uma vez, em **Mais → Desenho da casa**, um arquivo `.json` com as peças do desenho da fachada e, se quiser, a imagem do projeto. O arquivo é gerado fora do código público (pasta privada) e fica só no aparelho, cifrado, e no backup.
+- O código público não tem nada da casa: `src/dominio/desenho-casa.ts` confere cada peça (só formas `rect/polygon/path/circle/line/ellipse`, atributos de medida e cor de uma lista fechada, preenchimentos só dos padrões do app, imagem só `data:image/jpeg|png|webp`) e `src/app/telas-casa.ts` pinta conforme a fase do Guia da obra.
+- Linha do tempo: da fase atual até a casa pronta, com as datas espalhadas até a última etapa da CAIXA. No fim, o desenho vira a imagem do projeto; botão "Noite" acende as luzes. O tracejado do projetado é opcional e a escolha fica lembrada.
+- Importar a planilha de novo mantém o desenho. Testes: `tests/desenho-casa.test.ts`.

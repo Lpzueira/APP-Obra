@@ -1,6 +1,8 @@
 /** Ponto de entrada do app: navegação, armazenamento, importação, lançar e pagar. */
 import './estilo.css';
 import {
+  ErroDesenho,
+  validarDesenhoCasa,
   ErroOperacao,
   ORIGENS,
   acertarSaldo,
@@ -68,6 +70,7 @@ import { barraDeAbas, telaBoasVindas, telaCarregando, telaInicio, telaMais, tela
 import { blocoContas, painelConta, telaContas, type FiltroContas } from './telas-contas';
 import { telaEditarEntrada, telaEditarGasto, telaEntradas, telaGaveta, telaSaude } from './telas-etapa8';
 import { cartaoGuia, resumoGuia, telaFase, telaGuia } from './telas-guia';
+import { cartaoCasa, classesDaCasa, telaDesenhoCasa } from './telas-casa';
 import { aplicarSemana, rascunhoInicial, telaNovo, textoForaDoPadrao, textoParcelas, type RascunhoGasto } from './telas-novo';
 
 const raiz = document.getElementById('app')!;
@@ -123,7 +126,11 @@ function irPara(aba: Aba): void {
   if (sessao.bloqueado()) return mostrarBloqueio();
   if (!projeto) return mostrar(telaBoasVindas());
   fecharCamada();
-  if (aba === 'inicio') mostrar(telaInicio(montarPainel(projeto, hoje()), lembreteBackup(sessao.protegido(), sessao.ultimoBackupEm()), alertaSenha, cartaoGuia(resumoGuia(projeto))), 'inicio');
+  if (aba === 'inicio') {
+    mostrar(telaInicio(montarPainel(projeto, hoje()), lembreteBackup(sessao.protegido(), sessao.ultimoBackupEm()), alertaSenha, cartaoGuia(resumoGuia(projeto)), cartaoCasa(projeto, hoje(), verProjetadoCasa())), 'inicio');
+    casaNoite = false;
+    atualizarCasa();
+  }
   else if (aba === 'contas') mostrarContas();
   else if (aba === 'mais') mostrarMais();
   else if (aba === 'caixa') mostrarCaixa();
@@ -687,6 +694,72 @@ async function fazerBackup(): Promise<void> {
   mostrarMais();
 }
 
+// ---- Sua casa (desenho da obra) ----
+const CHAVE_PROJ_CASA = 'obra-casa-projetado';
+let casaNoite = false;
+let casaTimer: ReturnType<typeof setTimeout> | undefined;
+function verProjetadoCasa(): boolean {
+  try { return localStorage.getItem(CHAVE_PROJ_CASA) === '1'; } catch { return false; }
+}
+function marcarBotaoCasa(ver: string, ligado = true): void {
+  raiz.querySelectorAll<HTMLElement>('[data-acao="casa-ver"]').forEach((b) => {
+    if (b.dataset.ver === 'noite') b.classList.toggle('ativo', casaNoite);
+    else if (ligado) b.classList.toggle('ativo', b.dataset.ver === ver);
+  });
+}
+/** Aplica o passo escolhido na linha do tempo: classes da cena, textos e, no fim, a imagem do projeto. */
+function atualizarCasa(): void {
+  const svg = raiz.querySelector<SVGElement>('#casa-svg');
+  const tempo = raiz.querySelector<HTMLInputElement>('#casa-tempo');
+  const palco = raiz.querySelector<HTMLElement>('#casa-palco');
+  if (!svg || !tempo || !palco) return;
+  const passo = raiz.querySelectorAll<HTMLElement>('#casa-passos li')[Number(tempo.value)];
+  if (!passo) return;
+  const f = Number(passo.dataset.f);
+  const proj = raiz.querySelector<HTMLInputElement>('#casa-proj')?.checked ?? false;
+  const pronta = Number(tempo.value) === Number(tempo.max);
+  svg.setAttribute('class', classesDaCasa(f, { proj, noite: casaNoite && pronta }));
+  raiz.querySelector('#casa-quando')!.textContent = passo.dataset.quando ?? '';
+  raiz.querySelector('#casa-status')!.textContent = passo.dataset.texto ?? '';
+  raiz.querySelector('#casa-botoes')?.classList.toggle('on', pronta);
+  clearTimeout(casaTimer);
+  palco.classList.toggle('noite', casaNoite && pronta);
+  if (!pronta) { palco.classList.remove('ver-foto'); casaNoite = false; return; }
+  const temFoto = !!palco.querySelector('.casa-foto');
+  if (palco.classList.contains('ver-foto')) return marcarBotaoCasa('foto');
+  marcarBotaoCasa('desenho');
+  if (temFoto) casaTimer = setTimeout(() => { palco.classList.add('ver-foto'); marcarBotaoCasa('foto'); }, 2600);
+}
+function verCasa(ver: string): void {
+  const palco = raiz.querySelector<HTMLElement>('#casa-palco');
+  if (!palco) return;
+  clearTimeout(casaTimer);
+  if (ver === 'noite') casaNoite = !casaNoite;
+  else palco.classList.toggle('ver-foto', ver === 'foto');
+  marcarBotaoCasa(ver, ver !== 'noite');
+  const svg = raiz.querySelector<SVGElement>('#casa-svg');
+  const f = Number(raiz.querySelectorAll<HTMLElement>('#casa-passos li')[Number(raiz.querySelector<HTMLInputElement>('#casa-tempo')!.value)]?.dataset.f);
+  svg?.setAttribute('class', classesDaCasa(f, { proj: raiz.querySelector<HTMLInputElement>('#casa-proj')?.checked ?? false, noite: casaNoite }));
+  palco.classList.toggle('noite', casaNoite);
+}
+async function lerDesenhoCasa(input: HTMLInputElement): Promise<void> {
+  const arq = input.files?.[0];
+  input.value = '';
+  if (!arq || !projeto) return;
+  try {
+    if (arq.size > 4 * 1024 * 1024) throw new ErroDesenho('Arquivo grande demais para ser o desenho da casa.');
+    let dados: unknown;
+    try { dados = JSON.parse(await arq.text()); } catch { throw new ErroDesenho('Este arquivo não é um desenho da casa do APP OBRA.'); }
+    const desenho = validarDesenhoCasa(dados);
+    if (await gravar({ ...projeto, desenhoCasa: desenho })) {
+      mostrar(telaDesenhoCasa(projeto, hoje()), 'mais');
+      aviso('Desenho da casa guardado');
+    }
+  } catch (e) {
+    alert(e instanceof ErroDesenho ? e.message : 'Não consegui ler o arquivo do desenho.');
+  }
+}
+
 let restauracao: { backup: ArquivoBackup; aberto?: { projeto: Projeto; chave: CryptoKey } } | undefined;
 
 async function lerBackup(input: HTMLInputElement): Promise<void> {
@@ -807,6 +880,13 @@ raiz.addEventListener('click', async (ev) => {
   }
   if (acao === 'saude') return mostrarSaude();
   if (acao === 'guia') return mostrarGuia();
+  if (acao === 'casa') return mostrar(telaDesenhoCasa(projeto!, hoje()), 'mais');
+  if (acao === 'casa-remover') {
+    if (!confirm('Remover o desenho da casa deste iPhone? Você pode importar o arquivo de novo depois.')) return;
+    const { desenhoCasa: _fora, ...semDesenho } = projeto!;
+    return void gravar(semDesenho).then((ok) => { if (ok) { mostrar(telaDesenhoCasa(projeto!, hoje()), 'mais'); aviso('Desenho removido'); } });
+  }
+  if (acao === 'casa-ver') return verCasa(alvo.dataset.ver ?? 'desenho');
   if (acao === 'guia-fase') return mostrarFase(alvo.dataset.fase ?? '');
   if (acao === 'guia-fase-atual') {
     faseAberta = alvo.dataset.fase ?? '';
@@ -887,6 +967,11 @@ raiz.addEventListener('change', (ev) => {
   const el = ev.target as HTMLInputElement;
   if (el.id === 'arquivo') return void lerArquivo(el);
   if (el.id === 'arquivo-backup') return void lerBackup(el);
+  if (el.id === 'arquivo-casa') return void lerDesenhoCasa(el);
+  if (el.id === 'casa-proj') {
+    try { localStorage.setItem(CHAVE_PROJ_CASA, el.checked ? '1' : '0'); } catch { /* sem espaço: só não lembra */ }
+    return atualizarCasa();
+  }
   if (el.dataset.guia) {
     const id = el.dataset.guia;
     return void operarGuia(() => marcarItemGuia(projeto!, id, el.checked, hoje()));
@@ -914,6 +999,7 @@ raiz.addEventListener('change', (ev) => {
 });
 
 raiz.addEventListener('input', (ev) => {
+  if ((ev.target as HTMLElement).id === 'casa-tempo') return atualizarCasa();
   const el = ev.target as HTMLInputElement;
   if (el.id === 'busca') {
     busca = el.value;
