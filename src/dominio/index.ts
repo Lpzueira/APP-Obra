@@ -11,3 +11,4 @@ export * from './saude';
 export * from './alertas';
 export * from './guia';
 export * from './preservar';
+export * from './semana';

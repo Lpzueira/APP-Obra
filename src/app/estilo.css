@@ -255,3 +255,6 @@ body.travado { overflow: hidden; }
 a.btn { text-decoration: none; box-sizing: border-box; }
 /* rótulos dos desenhos legíveis por cima das cores */
 .guia-desenho .guia-svg text:not(.sem-halo) { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.chip-b { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 99px; background: var(--mini); color: inherit; font-weight: 600; border: 0; cursor: pointer; }
+.chip-b:focus-visible { outline: 3px solid var(--caixa); outline-offset: 2px; }
+.semana .note { margin-top: 6px; }

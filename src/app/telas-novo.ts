@@ -1,5 +1,5 @@
 /** Tela "Novo gasto": lança uma vez, as parcelas são geradas sozinhas. */
-import { ORIGENS, dividirEmParcelas, formatarReais as reais, type DataISO, type Lancamento, type Projeto, type ValorForaDoPadrao } from '../dominio';
+import { DESCRICAO_SEMANA, ORIGENS, descricaoDaSemana, dividirEmParcelas, ehMaoDeObra, semanaDeTrabalho, formatarReais as reais, type DataISO, type Lancamento, type Projeto, type ValorForaDoPadrao } from '../dominio';
 import { bruto, h, type Bruto } from './html';
 import { dataCurta } from './painel';
 import { origensDePagamento } from './telas-contas';
@@ -9,6 +9,7 @@ export interface RascunhoGasto {
   fornecedor: string;
   descricao: string;
   parcelas: number;
+  emissao: DataISO;
   vencimento: DataISO;
   categoria: string;
   etapa: string;
@@ -22,13 +23,26 @@ export interface RascunhoGasto {
 }
 
 /** Valores iniciais: repete categoria, etapa e forma do último lançamento (menos toques). */
+/** Mão de obra: emissão na segunda, vencimento na sexta (ou antes, se for feriado) e descrição da semana. */
+export function aplicarSemana(r: RascunhoGasto, hoje: DataISO, semanasAtras = 0): RascunhoGasto {
+  const s = semanaDeTrabalho(hoje, semanasAtras);
+  const descricao = !r.descricao.trim() || DESCRICAO_SEMANA.test(r.descricao.trim()) ? descricaoDaSemana(s) : r.descricao;
+  return { ...r, emissao: s.segunda, vencimento: s.vencimento, descricao };
+}
+
 export function rascunhoInicial(p: Projeto, hoje: DataISO): RascunhoGasto {
+  const r = rascunhoBase(p, hoje);
+  return ehMaoDeObra(r.categoria) ? aplicarSemana(r, hoje) : r;
+}
+
+function rascunhoBase(p: Projeto, hoje: DataISO): RascunhoGasto {
   const ultimo = p.lancamentos[p.lancamentos.length - 1];
   return {
     valor: '',
     fornecedor: '',
     descricao: '',
     parcelas: 1,
+    emissao: hoje,
     vencimento: hoje,
     categoria: ultimo?.categoria && p.categorias.includes(ultimo.categoria) ? ultimo.categoria : (p.categorias[0] ?? ''),
     etapa: ultimo?.etapa && p.etapasGasto.includes(ultimo.etapa) ? ultimo.etapa : (p.etapasGasto[0] ?? ''),
@@ -92,7 +106,11 @@ export function telaNovo(
       <label class="mt linha-mini"><span>Outro número:</span><input name="parcelasOutro" type="number" min="1" max="120" inputmode="numeric" value="${atalhos.includes(r.parcelas) ? '' : r.parcelas}"></label>
       <p class="note" id="previa">${opcoes.previa ?? ''}</p>
     </fieldset>
-    <label class="field"><span>${r.parcelas > 1 ? '1º vencimento' : 'Vencimento'}</span><input type="date" name="vencimento" value="${r.vencimento}"></label>
+    ${blocoSemana(r)}
+    <div class="two">
+      <label class="field"><span>Emissão</span><input type="date" name="emissao" value="${r.emissao}"></label>
+      <label class="field"><span>${r.parcelas > 1 ? '1º vencimento' : 'Vencimento'}</span><input type="date" name="vencimento" value="${r.vencimento}"></label>
+    </div>
 
     <div class="two">
       <label class="field"><span>Categoria</span>${sel('categoria', p.categorias, r.categoria)}</label>
@@ -126,4 +144,18 @@ export function telaNovo(
     }
     <button class="btn sec" type="button" data-acao="inicio">Cancelar</button>
   </form>`;
+}
+
+/** Atalhos e explicação da mão de obra da semana (só aparece nessa categoria). */
+function blocoSemana(r: RascunhoGasto): Bruto | string {
+  if (!ehMaoDeObra(r.categoria)) return '';
+  const dia = (d: DataISO) => ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][new Date(`${d}T12:00:00Z`).getUTCDay()]!;
+  const s = semanaDeTrabalho(r.emissao);
+  const feriado = r.emissao === s.segunda && r.vencimento === s.vencimento && s.feriados.length
+    ? h`<br>📅 ${s.feriados.map((f) => `${dataCurta(f.data)} é feriado (${f.nome})`).join('; ')}: vencimento na ${dia(s.vencimento)}.`
+    : '';
+  return h`<div class="field semana">
+    <div class="chips"><button type="button" class="chip-b" data-acao="semana" data-semanas="0">Esta semana</button><button type="button" class="chip-b" data-acao="semana" data-semanas="1">Semana passada</button></div>
+    <p class="note">Mão de obra: emissão na segunda e vencimento na sexta. Feriado local ou menos dias trabalhados? Troque as datas abaixo.${feriado}</p>
+  </div>`;
 }

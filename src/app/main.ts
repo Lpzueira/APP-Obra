@@ -37,6 +37,7 @@ import {
   registrarAndamento,
   anotarItemGuia,
   definirFaseAtual,
+  ehMaoDeObra,
   marcarItemGuia,
   preservarDadosDoApp,
   titulosDoProjeto,
@@ -67,7 +68,7 @@ import { barraDeAbas, telaBoasVindas, telaCarregando, telaInicio, telaMais, tela
 import { blocoContas, painelConta, telaContas, type FiltroContas } from './telas-contas';
 import { telaEditarEntrada, telaEditarGasto, telaEntradas, telaGaveta, telaSaude } from './telas-etapa8';
 import { cartaoGuia, resumoGuia, telaFase, telaGuia } from './telas-guia';
-import { rascunhoInicial, telaNovo, textoForaDoPadrao, textoParcelas, type RascunhoGasto } from './telas-novo';
+import { aplicarSemana, rascunhoInicial, telaNovo, textoForaDoPadrao, textoParcelas, type RascunhoGasto } from './telas-novo';
 
 const raiz = document.getElementById('app')!;
 let projeto: Projeto | undefined;
@@ -252,6 +253,7 @@ function lerRascunho(form: HTMLFormElement): RascunhoGasto {
     fornecedor: s('fornecedor'),
     descricao: s('descricao'),
     parcelas: Number.isInteger(outro) && outro >= 1 && outro <= 120 ? outro : Number(s('parcelas')) || 1,
+    emissao: s('emissao'),
     vencimento: s('vencimento'),
     categoria: s('categoria'),
     etapa: s('etapa'),
@@ -285,7 +287,7 @@ async function salvarGasto(form: HTMLFormElement, mesmoAssim: boolean): Promise<
     etapa: r.etapa,
     forma: r.forma,
     origem: r.origem,
-    emissao: hoje(),
+    emissao: r.emissao || hoje(),
     observacoes: r.observacoes,
     valorTotal: valor!,
     quantidadeParcelas: r.parcelas,
@@ -814,6 +816,12 @@ raiz.addEventListener('click', async (ev) => {
     alvo.classList.toggle('ampliado');
     return;
   }
+  if (acao === 'semana') {
+    const form = document.querySelector<HTMLFormElement>('#form-novo');
+    if (form) rascunho = aplicarSemana(lerRascunho(form), hoje(), Number(alvo.dataset.semanas) || 0);
+    mostrarNovo();
+    return;
+  }
   if (acao === 'corrigir-valor') {
     // volta ao formulário normal (sem o aviso), com o que já foi digitado, e leva ao campo do valor
     const form = document.querySelector<HTMLFormElement>('#form-novo');
@@ -894,6 +902,10 @@ raiz.addEventListener('change', (ev) => {
   const form = el.form;
   if (form?.id === 'form-novo') {
     rascunho = lerRascunho(form);
+    if (el.name === 'categoria') {
+      if (ehMaoDeObra(rascunho.categoria)) rascunho = aplicarSemana(rascunho, hoje());
+      return mostrarNovo();
+    }
     if (el.name === 'parcelas') (form.elements.namedItem('parcelasOutro') as HTMLInputElement).value = '';
     if (el.name === 'jaPago') document.getElementById('bloco-pago')?.classList.toggle('oculto-total', !el.checked);
     if (el.name === 'bancoNovo' || el.name === 'banco') return;
