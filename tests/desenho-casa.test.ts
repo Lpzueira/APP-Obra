@@ -1,7 +1,7 @@
 /** Desenho da casa: conferência do arquivo importado e montagem da cena (desenho inventado). */
 import { describe, expect, it } from 'vitest';
 import { ErroDesenho, preservarDadosDoApp, validarDesenhoCasa, type DesenhoCasa } from '../src/dominio';
-import { cartaoCasa, cenaDaCasa, classesDaCasa, passosDaCasa } from '../src/app/telas-casa';
+import { cartaoCasa, cenaDaCasa, classesDaCasa, marcasDoTempo, passosDaCasa } from '../src/app/telas-casa';
 import { projetoExemplo } from './exemplo';
 
 const DESENHO: DesenhoCasa = {
@@ -78,6 +78,22 @@ describe('cena e linha do tempo', () => {
     expect(passos.at(-1)!.texto).toMatch(/Casa pronta/);
     const datas = passos.map((x) => x.data);
     expect([...datas].sort()).toEqual(datas);
+  });
+  it('a barra do tempo nunca repete um mês, em qualquer fase e dia', () => {
+    for (const faseAtual of ['fundacao', 'laje', 'reboco', 'pintura']) {
+      for (const hoje of ['2026-12-31', '2027-01-01', '2027-01-20', '2027-02-28', '2029-06-10']) {
+        const m = marcasDoTempo(passosDaCasa({ ...projetoExemplo(), guia: { faseAtual } }, hoje));
+        expect(new Set(m.map((x) => x.marca)).size).toBe(m.length);
+        expect(m[0]).toEqual({ marca: 'Hoje', pos: 0 });
+        expect(m.at(-1)!.pos).toBe(100);
+        m.slice(1).forEach((x, i) => expect(x.pos - m[i]!.pos).toBeGreaterThanOrEqual(14));
+      }
+    }
+  });
+  it('de janeiro a junho, não falta nem repete mês', () => {
+    const passo = (data: string, marca: string) => ({ f: 2, data, quando: '', texto: '', marca });
+    const m = marcasDoTempo([passo('2027-01-01', 'Hoje'), passo('2027-06-11', 'jun/27')]);
+    expect(m.map((x) => x.marca)).toEqual(['Hoje', 'fev/27', 'mar/27', 'abr/27', 'mai/27', 'jun/27']);
   });
   it('a cena só leva as peças conferidas e põe a sombra da noite antes das luzes', () => {
     const html = cenaDaCasa(DESENHO, 2).html;

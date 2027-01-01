@@ -279,7 +279,7 @@ a.btn { text-decoration: none; box-sizing: border-box; }
 .palco-casa.ver-foto.noite .casa-foto-noite { opacity: 1; }
 .casa-foto-noite .escuro { mix-blend-mode: multiply; opacity: .85; }
 #casa-tempo { width: 100%; accent-color: var(--ok); margin: 12px 0 2px; }
-.casa-marcas { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); }
+.casa-marcas { display: block; width: 100%; height: 16px; font-size: 11px; fill: var(--sub); overflow: visible; }
 .casa-status { font-size: 15px; margin: 8px 0 0; min-height: 22px; }
 .casa-botoes { display: none; gap: 6px; margin-top: 10px; }
 .casa-botoes.on { display: flex; }

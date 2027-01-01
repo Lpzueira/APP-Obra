@@ -56,6 +56,26 @@ export function passosDaCasa(p: Projeto, hoje: DataISO): PassoCasa[] {
   return passos;
 }
 
+/** Legendas da barra: cada mês uma vez só, na posição (%) do dia 1º, sem encostar na vizinha. */
+export function marcasDoTempo(passos: PassoCasa[]): { marca: string; pos: number }[] {
+  const ESPACO = 14;
+  const inicio = passos[0]!.data;
+  const fim = passos[passos.length - 1]!.data;
+  const marcas = [{ marca: passos[0]!.marca, pos: 0 }];
+  if (fim <= inicio) return marcas;
+  const total = diasEntre(inicio, fim);
+  let [ano, mes] = [Number(inicio.slice(0, 4)), Number(inicio.slice(5, 7))];
+  for (;;) {
+    mes += 1;
+    if (mes > 12) [ano, mes] = [ano + 1, 1];
+    const dia1 = `${ano}-${String(mes).padStart(2, '0')}-01`;
+    if (dia1.slice(0, 7) >= fim.slice(0, 7)) break;
+    const pos = (diasEntre(inicio, dia1) / total) * 100;
+    if (pos - marcas[marcas.length - 1]!.pos >= ESPACO && 100 - pos >= ESPACO) marcas.push({ marca: mesAno(dia1), pos });
+  }
+  return [...marcas, { marca: mesAno(fim), pos: 100 }];
+}
+
 /** Classes da cena para uma fase: ok0..okN = prontas, andN = em andamento, ok13 = casa pronta. */
 export function classesDaCasa(f: number, opcoes: { proj?: boolean; noite?: boolean } = {}): string {
   const c = ['casa'];
@@ -130,7 +150,7 @@ export function cartaoCasa(p: Projeto, hoje: DataISO, verProjetado: boolean, vis
   const passos = passosDaCasa(p, hoje);
   const p0 = passos[0]!;
   const luzes = d.formas.filter((x) => x.anim === 'luz').map((x) => forma({ ...x, anim: 'base' }));
-  const marcas = passos.length > 7 ? passos.filter((_, i) => i === 0 || i === passos.length - 1 || i % Math.ceil(passos.length / 6) === 0) : passos;
+  const marcas = marcasDoTempo(passos);
   return h`<section class="card cartao-casa" aria-labelledby="t-casa">
     <h2 id="t-casa">🏡 Sua casa</h2>
     <p class="sub" id="casa-quando">${p0.quando}</p>
@@ -153,7 +173,9 @@ export function cartaoCasa(p: Projeto, hoje: DataISO, verProjetado: boolean, vis
         : ''
     }
     <input type="range" id="casa-tempo" min="0" max="${passos.length - 1}" value="0" step="1" aria-label="Linha do tempo da obra">
-    <div class="casa-marcas">${marcas.map((x) => h`<span>${x.marca}</span>`)}</div>
+    <svg class="casa-marcas" aria-hidden="true">${marcas.map(
+      (x) => h`<text x="${x.pos.toFixed(1)}%" y="12" text-anchor="${x.pos === 0 ? 'start' : x.pos === 100 ? 'end' : 'middle'}">${x.marca}</text>`,
+    )}</svg>
     <p class="casa-status" id="casa-status" aria-live="polite">${p0.texto}</p>
     <ol class="oculto-total" id="casa-passos">${passos.map((x) => h`<li data-f="${x.f}" data-quando="${x.quando}" data-texto="${x.texto}"></li>`)}</ol>
     <div class="casa-botoes" id="casa-botoes">
